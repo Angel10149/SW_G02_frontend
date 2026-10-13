@@ -6,10 +6,6 @@ import { HttpClient } from '@angular/common/http';
 import { Usuario } from '../model/usuario';
 
 @Service()
-// Injectable registra el servicio en el sistema de inyección de Angular.
-/**@Injectable({
-  providedIn: 'root'
-})*/
 
 export class UsuarioService {
   //private readonly http = inject(HttpClient);
