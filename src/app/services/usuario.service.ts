@@ -19,9 +19,6 @@ export class UsuarioService {
   //constructor(private http: HttpClient) {}
   private readonly http = inject(HttpClient);
 
-  /** URL del endpoint utilizado para obtener los usuarios.
-  private readonly url = `${environment.HOST}/v1/usuario`;
-  **/
   findAll(){    
     return this.http.get<Usuario[]>(this.url);
   }
