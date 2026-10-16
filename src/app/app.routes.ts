@@ -4,6 +4,6 @@ import { UsuarioComponent } from './pages/usuario/usuario.component';
 export const routes: Routes = [
   {
     path: 'pages/usuario',
-    component: UsuarioComponent,
+    component: UsuarioComponent
   }
 ];

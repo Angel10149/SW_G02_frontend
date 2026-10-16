@@ -8,10 +8,6 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
-  
-  selector: 'app-layout',
-  styleUrl: './layout.component.css',
-  templateUrl: './layout.component.html',
   imports: [
     MatButtonModule, 
     MatDividerModule,
@@ -22,6 +18,9 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
     RouterLinkActive,
     RouterLink,
     RouterOutlet
-  ]
+  ],
+  selector: 'app-layout',
+  styleUrl: './layout.component.css',
+  templateUrl: './layout.component.html',
 })
 export class LayoutComponent {}

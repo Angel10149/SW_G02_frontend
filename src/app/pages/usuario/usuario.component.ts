@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { UsuarioService } from '../../services/usuario.service';
 import { Usuario } from '../../model/usuario';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -7,22 +7,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { toSignal } from '@angular/core/rxjs-interop';
+
 import { MatSort } from '@angular/material/sort';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { switchMap, tap } from 'rxjs';
 
-/**import { toSignal } from '@angular/core/rxjs-interop';
-
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-
-import { Usuario } from '../../model/usuario';
-import { UsuarioService } from '../../services/usuario.service';
-import { RouterLink } from '@angular/router';**/
 
 
 @Component({
@@ -33,83 +23,31 @@ import { RouterLink } from '@angular/router';**/
     MatInputModule,
     MatPaginatorModule,
     MatButtonModule,
-   // MatSort,
-    //MatSortModule,
-    //RouterLink,
+    RouterOutlet,
+    RouterLink,
   ],
   selector: 'app-usuario',
   styleUrl: './usuario.component.css',
   templateUrl: './usuario.component.html',
-  
 })
-export class UsuarioComponent {
-  private readonly usuarioService = inject(UsuarioService);
   
-/**initialValue evita que el signal sea undefined antes de que
-  // termine la petición HTTP.
-  protected readonly $usuarios = toSignal(
-    this.usuarioService.findAll(),
-    {
-      initialValue: []
-    }
-  );
-
-// Fuente de datos utilizada por la tabla.
-  protected readonly $dataSource = signal(
-    new MatTableDataSource<Usuario>([])
-  );
-
-  // Referencias al paginador y al ordenamiento de Angular Material.
-  protected readonly $paginator = viewChild(MatPaginator);
-  protected readonly $sort = viewChild(MatSort);
-
-  protected readonly displayedColumns: string[] = [
-    'idUsuario',
-    'userName',
-    'password',
-    'rol',
-    'nombre',
-    'apellido',
-    'enabled',
-    'acciones'
-  ];
-
-  constructor() {
-    // Actualiza la tabla cuando llegan los usuarios o cuando
-    // Angular obtiene las referencias del paginador y del ordenamiento.
-    effect(() => {
-      const data = this.$usuarios();
-      const paginator = this.$paginator();
-      const sort = this.$sort();
-      const dataSource = this.$dataSource();
-
-      // data siempre es un arreglo gracias a initialValue: [].
-      dataSource.data = data;
-
-      // Las referencias pueden no existir durante la primera ejecución.
-      if (paginator) {
-        dataSource.paginator = paginator;
-      }
-
-      if (sort) {
-        dataSource.sort = sort;
-      }
-    });**/
-
-    
-
-  protected $usuarios = toSignal<Usuario[]>(this.usuarioService.findAll());
+export class UsuarioComponent {
+  private readonly usuariosService = inject(UsuarioService);
+  private readonly snackBar = inject(MatSnackBar);
+  
+   //protected $patients = toSignal<Patient[]>(this.patientService.findAll());
   protected $dataSource = signal(new MatTableDataSource<Usuario>());
   protected $paginator = viewChild(MatPaginator);
   protected $sort = viewChild(MatSort);
 
-  //@ViewChild(MatPaginator) paginator: MatPaginator;
-  //@ViewChild(MatSort) sort: MatSort;
-
+  //Enlaza con el signal del service para que cada vez que haya un cambio en los usuarios, se actualice la tabla
+  protected $usuarios = this.usuariosService.$usuariosChange;
+  // protected $patients = this.patientService.$listChange;
   protected displayedColumns: string[] = ['idUsuario', 'userName', 'password', 'rol', 'nombre', 'apellido', 'enabled', 'acciones'];
-
   //Esta escuchando los signals de pacientes, paginador y sort para actualizar la tabla cada vez que haya un cambio
   constructor() {
+    this.usuariosService.findAll().subscribe(data => this.usuariosService.setusuarioChange(data));
+
     effect( () => {
       const data = this.$usuarios();
       const p = this.$paginator();
@@ -120,6 +58,16 @@ export class UsuarioComponent {
       ds.paginator = p;
       ds.sort = s;
     });    
+
+    effect(() => {
+      const message = this.usuariosService.$messageChange();
+      if(message){
+        this.snackBar.open(message, 'INFO', {duration: 2000, horizontalPosition: 'right', verticalPosition: 'top'});
+        //this.usuariosService.setMessageChange('');
+        //esta limpieza no activa el rastreo del effect, no entra a un bucle infinito
+        untracked( () => this.usuariosService.setMessageChange('') );
+      }
+    });    
   }
 
 
@@ -128,17 +76,16 @@ export class UsuarioComponent {
    this.$dataSource().filter = filterValue.trim().toLowerCase();
   } 
 
-  /**
-   *  //protected patients: Patient[] = [];
-  protected $dataSource = signal(new MatTableDataSource<Patient>());
-  //protected dataSource2$ = new Observable<MatTableDataSource<Patient>>();
-  protected displayedColumns: string[] = ['idPatient', 'firstName', 'lastName', 'dni'];
-
-  private readonly patientService = inject(PatientService);
-
-  /*ngOnInit(): void {
-    this.patientService.findAll().subscribe(data => {
-      this.$dataSource.set(new MatTableDataSource<Patient>(data));
-    });
-  }*/
+  delete(idUsuario: number){
+    const ok = window.confirm('Are you sure to delete?');
+    if(ok){
+      this.usuariosService.delete(idUsuario)
+      .pipe(
+        switchMap( () => this.usuariosService.findAll() ),
+        tap( data => this.usuariosService.setusuarioChange(data) ),
+        tap( () => this.usuariosService.setMessageChange('DELETED') )
+      )
+      .subscribe();
+    }
+  }
 }
