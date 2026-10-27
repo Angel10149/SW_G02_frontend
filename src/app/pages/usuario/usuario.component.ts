@@ -1,18 +1,16 @@
 import { Component, effect, inject, signal, untracked, viewChild } from '@angular/core';
-import { UsuarioService } from '../../services/usuario.service';
-import { Usuario } from '../../model/usuario';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
-
-import { MatSort } from '@angular/material/sort';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { switchMap, tap } from 'rxjs';
-
+import { Usuario } from '../../model/usuario';
+import { UsuarioService } from '../../services/usuario.service';
 
 
 @Component({
@@ -22,6 +20,7 @@ import { switchMap, tap } from 'rxjs';
     MatIconModule,
     MatInputModule,
     MatPaginatorModule,
+    MatSortModule,
     MatButtonModule,
     RouterOutlet,
     RouterLink,
@@ -30,12 +29,12 @@ import { switchMap, tap } from 'rxjs';
   styleUrl: './usuario.component.css',
   templateUrl: './usuario.component.html',
 })
-  
+
 export class UsuarioComponent {
   private readonly usuariosService = inject(UsuarioService);
   private readonly snackBar = inject(MatSnackBar);
-  
-   //protected $patients = toSignal<Patient[]>(this.patientService.findAll());
+
+  //protected $patients = toSignal<Patient[]>(this.patientService.findAll());
   protected $dataSource = signal(new MatTableDataSource<Usuario>());
   protected $paginator = viewChild(MatPaginator);
   protected $sort = viewChild(MatSort);
@@ -43,49 +42,63 @@ export class UsuarioComponent {
   //Enlaza con el signal del service para que cada vez que haya un cambio en los usuarios, se actualice la tabla
   protected $usuarios = this.usuariosService.$usuariosChange;
   // protected $patients = this.patientService.$listChange;
-  protected displayedColumns: string[] = ['idUsuario', 'userName', 'password', 'rol', 'nombre', 'apellido', 'enabled', 'acciones'];
+  protected displayedColumns: string[] = ['idUsuario', 'userName', 'nombre', 'apellido', 'rol', 'apellido', 'enabled', 'acciones'];
   //Esta escuchando los signals de pacientes, paginador y sort para actualizar la tabla cada vez que haya un cambio
+  
+   // Columnas con objeto anidado: se ordena por el campo que se muestra
+  private readonly labels: Record<string, string> = {"rol":"nombre"};
+
   constructor() {
     this.usuariosService.findAll().subscribe(data => this.usuariosService.setusuarioChange(data));
 
-    effect( () => {
+    const ds = this.$dataSource();
+    ds.filterPredicate = (row, filter) => JSON.stringify(row).toLowerCase().includes(filter);
+    ds.sortingDataAccessor = (row: any, id: string) => {
+      const v = row[id];
+      if (v && typeof v === 'object') {
+        return Array.isArray(v) ? v.length : (v[this.labels[id]] ?? '');
+      }
+      return v;
+    };
+
+    effect(() => {
       const data = this.$usuarios();
       const p = this.$paginator();
       const s = this.$sort();
       const ds = this.$dataSource();
-      
+
       ds.data = data;
       ds.paginator = p;
       ds.sort = s;
-    });    
+    });
 
     effect(() => {
       const message = this.usuariosService.$messageChange();
-      if(message){
-        this.snackBar.open(message, 'INFO', {duration: 2000, horizontalPosition: 'right', verticalPosition: 'top'});
+      if (message) {
+        this.snackBar.open(message, 'INFO', { duration: 2000, horizontalPosition: 'right', verticalPosition: 'top' });
         //this.usuariosService.setMessageChange('');
         //esta limpieza no activa el rastreo del effect, no entra a un bucle infinito
-        untracked( () => this.usuariosService.setMessageChange('') );
+        untracked(() => this.usuariosService.setMessageChange(''));
       }
-    });    
+    });
   }
 
 
-  applyFilter(e: any){
-   const filterValue = e.target.value;
-   this.$dataSource().filter = filterValue.trim().toLowerCase();
-  } 
+  applyFilter(e: any) {
+    const filterValue = e.target.value;
+    this.$dataSource().filter = filterValue.trim().toLowerCase();
+  }
 
-  delete(idUsuario: number){
+  delete(idUsuario: number) {
     const ok = window.confirm('Are you sure to delete?');
-    if(ok){
+    if (ok) {
       this.usuariosService.delete(idUsuario)
-      .pipe(
-        switchMap( () => this.usuariosService.findAll() ),
-        tap( data => this.usuariosService.setusuarioChange(data) ),
-        tap( () => this.usuariosService.setMessageChange('DELETED') )
-      )
-      .subscribe();
+        .pipe(
+          switchMap(() => this.usuariosService.findAll()),
+          tap(data => this.usuariosService.setusuarioChange(data)),
+          tap(() => this.usuariosService.setMessageChange('DELETED'))
+        )
+        .subscribe();
     }
   }
 }
