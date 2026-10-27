@@ -8,9 +8,15 @@
             }
         </button>
 
-        <span>EMERGENCIAAPP</span>
+        <img src="logo.svg" class="brand-logo" alt="">
+        <span class="brand">EMERGENCIAPP</span>
+        <span class="brand-sub">El Niño Costero</span>
 
         <span class="example-spacer"></span>
+
+        <button mat-icon-button routerLink="/pages/inicio" aria-label="Inicio">
+            <mat-icon>home</mat-icon>
+        </button>
 
         <button mat-icon-button [matMenuTriggerFor]="menu">
             <mat-icon>more_vert</mat-icon>
@@ -19,37 +25,94 @@
         <mat-menu #menu="matMenu">
             <button mat-menu-item>
                 <mat-icon>account_box</mat-icon>
-                <span>My account</span>
+                <span>Mi cuenta</span>
             </button>
-            <button mat-menu-item (click)="sidenav.opened = false" >
+            <button mat-menu-item (click)="sidenav.opened = false">
                 <mat-icon>exit_to_app</mat-icon>
-                <span>Logout</span>
+                <span>Cerrar sesión</span>
             </button>
         </mat-menu>
     </mat-toolbar>
-    
+
     <mat-sidenav-container class="example-sidenav-container">
-        <mat-sidenav #sidenav style="width: 250px" mode="push">
+        <mat-sidenav #sidenav style="width: 270px" mode="push">
 
             <img src="log.png" width="128" style="margin-left: 20px">
 
-           <mat-divider></mat-divider>
-            <button class="myButton" [routerLinkActive]="['active']"  mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/search" >
-                <mat-icon>search</mat-icon>
-                <span>Search</span>
+            <mat-divider></mat-divider>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                routerLink="/pages/inicio">
+                <mat-icon>dashboard</mat-icon>
+                <span>Panel general</span>
             </button>
             <mat-divider></mat-divider>
-            <button class="myButton" [routerLinkActive]="['active']"  mat-menu-item (click)="sidenav.toggle()"
+            <div class="menu-group">MONITOREO</div>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                routerLink="/pages/zona-riesgo">
+                <mat-icon>landslide</mat-icon>
+                <span>Zonas de riesgo</span>
+            </button>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                routerLink="/pages/tipo-riesgo">
+                <mat-icon>tsunami</mat-icon>
+                <span>Tipos de riesgo</span>
+            </button>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                routerLink="/pages/estacion-monitoreo">
+                <mat-icon>sensors</mat-icon>
+                <span>Estaciones de monitoreo</span>
+            </button>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                routerLink="/pages/lectura-monitoreo">
+                <mat-icon>monitoring</mat-icon>
+                <span>Lecturas de monitoreo</span>
+            </button>
+            <mat-divider></mat-divider>
+            <div class="menu-group">RESPUESTA</div>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                routerLink="/pages/alerta">
+                <mat-icon>crisis_alert</mat-icon>
+                <span>Alertas</span>
+            </button>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                routerLink="/pages/reporte-incidente">
+                <mat-icon>report</mat-icon>
+                <span>Reportes de incidente</span>
+            </button>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                routerLink="/pages/punto-ayuda">
+                <mat-icon>health_and_safety</mat-icon>
+                <span>Puntos de ayuda</span>
+            </button>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                routerLink="/pages/recurso-ayuda">
+                <mat-icon>inventory_2</mat-icon>
+                <span>Recursos de ayuda</span>
+            </button>
+            <mat-divider></mat-divider>
+            <div class="menu-group">PERSONAS</div>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                routerLink="/pages/brigada">
+                <mat-icon>groups</mat-icon>
+                <span>Brigadas</span>
+            </button>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                routerLink="/pages/voluntario">
+                <mat-icon>volunteer_activism</mat-icon>
+                <span>Voluntarios</span>
+            </button>
+            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
                 routerLink="/pages/usuario">
-                <mat-icon>group</mat-icon>
-                <span>Usuario</span>
+                <mat-icon>manage_accounts</mat-icon>
+                <span>Usuarios</span>
             </button>
             <mat-divider></mat-divider>
-        </mat-sidenav> 
+        </mat-sidenav>
 
         <mat-sidenav-content>
-            <router-outlet></router-outlet>            
+            <div class="content">
+                <router-outlet></router-outlet>
+            </div>
         </mat-sidenav-content>
 
     </mat-sidenav-container>
