@@ -10,7 +10,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap, tap } from 'rxjs';
 import { Brigada } from '../../../model/brigada';
 import { BrigadaService } from '../../../services/brigada.service';
-import { ZonaRiesgo } from '../../../model/zona-riesgo';
+import { ZonaRiesgo } from '../../../model/zonaRiesgo';
 import { ZonaRiesgoService } from '../../../services/zona-riesgo.service';
 
 @Component({

@@ -1,4 +1,4 @@
-import { ZonaRiesgo } from './zona-riesgo';
+import { ZonaRiesgo } from './zonaRiesgo';
 
 export class Brigada {
     id: number;
