@@ -1,0 +1,92 @@
+<form [formGroup]="$form()" (submit)="operate()" class="example-container" #frm="ngForm">
+
+    <h3 class="form-title">{{ $isEdit() ? 'Editar' : 'Nuevo' }} · Voluntario</h3>
+
+    <div [hidden]="true">
+        <mat-form-field>
+            <mat-label>ID</mat-label>
+            <input matInput placeholder="ID" formControlName="id">
+        </mat-form-field>
+    </div>
+
+    <mat-form-field>
+        <mat-label>Nombre <span class="req">*</span></mat-label>
+        <input matInput formControlName="nombre">
+        @if (err('nombre', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('nombre', 'minlength')) {
+            <small class="invalid">Mínimo 2 caracteres</small>
+        }
+        @if (err('nombre', 'maxlength')) {
+            <small class="invalid">Máximo 80 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Apellido <span class="req">*</span></mat-label>
+        <input matInput formControlName="apellido">
+        @if (err('apellido', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('apellido', 'minlength')) {
+            <small class="invalid">Mínimo 2 caracteres</small>
+        }
+        @if (err('apellido', 'maxlength')) {
+            <small class="invalid">Máximo 80 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Documento <span class="req">*</span></mat-label>
+        <input matInput formControlName="documento">
+        @if (err('documento', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('documento', 'minlength')) {
+            <small class="invalid">Mínimo 8 caracteres</small>
+        }
+        @if (err('documento', 'maxlength')) {
+            <small class="invalid">Máximo 20 caracteres</small>
+        }
+        @if (err('documento', 'pattern')) {
+            <small class="invalid">Solo letras y números</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Teléfono</mat-label>
+        <input matInput formControlName="telefono">
+        @if (err('telefono', 'maxlength')) {
+            <small class="invalid">Máximo 20 caracteres</small>
+        }
+        @if (err('telefono', 'pattern')) {
+            <small class="invalid">Solo números, espacios o +</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Brigada <span class="req">*</span></mat-label>
+        <mat-select formControlName="brigada" [compareWith]="cmp_brigada">
+            @for (o of $opt_brigada(); track o.id) {
+                <mat-option [value]="o">{{ o.nombre }}</mat-option>
+            }
+        </mat-select>
+        @if (err('brigada', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+            <span>Guardar</span>
+            <mat-icon>done</mat-icon>
+        </button>
+
+        <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/voluntario">
+            <span>Cancelar</span>
+            <mat-icon>cancel</mat-icon>
+        </button>
+    </div>
+
+</form>

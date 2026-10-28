@@ -1,0 +1,69 @@
+<router-outlet></router-outlet>
+
+<div class="page-head">
+  <mat-icon class="page-icon">groups</mat-icon>
+  <div>
+    <h2>Brigadas</h2>
+    <p>Equipos de respuesta asignados a cada zona.</p>
+  </div>
+</div>
+
+<mat-form-field>
+  <mat-label>Filtrar</mat-label>
+  <input matInput (keyup)="applyFilter($event)" placeholder="Escriba para buscar" #input>
+</mat-form-field>
+
+<div class="mat-elevation-z8 table-card">
+  <div class="table-scroll">
+  <table mat-table [dataSource]="$dataSource()" matSort>
+
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> ID </th>
+      <td mat-cell *matCellDef="let row"> {{row.id}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> NOMBRE </th>
+      <td mat-cell *matCellDef="let row"> {{row.nombre}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="tipo">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> TIPO DE BRIGADA </th>
+      <td mat-cell *matCellDef="let row"> {{row.tipo}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="zona">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> ZONA ASIGNADA </th>
+      <td mat-cell *matCellDef="let row"> {{row.zona?.nombre}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef> ACCIONES </th>
+      <td mat-cell *matCellDef="let row">
+        <button mat-flat-button [routerLink]="['edit', row.id]">
+            <span>Editar</span>
+            <mat-icon>edit</mat-icon>
+        </button>
+
+        <button mat-flat-button class="cancel-button" (click)="delete(row.id)">
+            <span>Eliminar</span>
+            <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" [attr.colspan]="displayedColumns.length">Sin datos{{ input.value ? ' para "' + input.value + '"' : '' }}</td>
+    </tr>
+  </table>
+  </div>
+
+  <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" aria-label="Seleccionar página"></mat-paginator>
+
+  <button mat-fab class="fab-add" routerLink="/pages/brigada/new">
+    <mat-icon>add</mat-icon>
+  </button>
+</div>

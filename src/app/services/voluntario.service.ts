@@ -1,0 +1,46 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Service, signal } from '@angular/core';
+import { environment } from '../../environments/environment';
+import { Voluntario } from '../model/voluntario';
+
+@Service()
+export class VoluntarioService {
+
+  private url = `${environment.HOST}/v1/voluntario`;
+
+  private readonly http = inject(HttpClient);
+
+  private readonly _list = signal<Voluntario[]>([]);
+  private readonly _message = signal<string>('');
+
+  readonly $listChange = this._list.asReadonly();
+  readonly $messageChange = this._message.asReadonly();
+
+  findAll(){
+    return this.http.get<Voluntario[]>(this.url);
+  }
+
+  findById(id: number){
+    return this.http.get<Voluntario>(`${this.url}/${id}`);
+  }
+
+  save(obj: Voluntario){
+    return this.http.post(this.url, obj);
+  }
+
+  update(id: number, obj: Voluntario){
+    return this.http.put(`${this.url}/${id}`, obj);
+  }
+
+  delete(id: number){
+    return this.http.delete(`${this.url}/${id}`);
+  }
+
+  setListChange(data: Voluntario[]){
+    this._list.set(data);
+  }
+
+  setMessageChange(msg: string){
+    this._message.set(msg);
+  }
+}

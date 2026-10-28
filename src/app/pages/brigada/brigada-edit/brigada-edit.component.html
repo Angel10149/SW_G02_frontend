@@ -1,0 +1,64 @@
+<form [formGroup]="$form()" (submit)="operate()" class="example-container" #frm="ngForm">
+
+    <h3 class="form-title">{{ $isEdit() ? 'Editar' : 'Nuevo' }} · Brigada</h3>
+
+    <div [hidden]="true">
+        <mat-form-field>
+            <mat-label>ID</mat-label>
+            <input matInput placeholder="ID" formControlName="id">
+        </mat-form-field>
+    </div>
+
+    <mat-form-field>
+        <mat-label>Nombre <span class="req">*</span></mat-label>
+        <input matInput formControlName="nombre">
+        @if (err('nombre', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('nombre', 'minlength')) {
+            <small class="invalid">Mínimo 3 caracteres</small>
+        }
+        @if (err('nombre', 'maxlength')) {
+            <small class="invalid">Máximo 100 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Tipo de brigada <span class="req">*</span></mat-label>
+        <input matInput formControlName="tipo">
+        @if (err('tipo', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('tipo', 'minlength')) {
+            <small class="invalid">Mínimo 3 caracteres</small>
+        }
+        @if (err('tipo', 'maxlength')) {
+            <small class="invalid">Máximo 20 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Zona asignada <span class="req">*</span></mat-label>
+        <mat-select formControlName="zona" [compareWith]="cmp_zona">
+            @for (o of $opt_zona(); track o.idZona) {
+                <mat-option [value]="o">{{ o.nombre }}</mat-option>
+            }
+        </mat-select>
+        @if (err('zona', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+            <span>Guardar</span>
+            <mat-icon>done</mat-icon>
+        </button>
+
+        <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/brigada">
+            <span>Cancelar</span>
+            <mat-icon>cancel</mat-icon>
+        </button>
+    </div>
+
+</form>

@@ -1,0 +1,22 @@
+.mat-mdc-form-field {
+  font-size: 14px;
+  width: 100%;
+}
+
+.example-container {
+  display: flex;
+  flex-direction: column;
+  max-width: 720px;
+  margin: 0 auto 24px;
+  background: #fff;
+  padding: 20px 24px;
+  border-radius: 12px;
+}
+
+.example-container > * {
+  width: 100%;
+}
+
+.invalid {
+  color: #b3261e;
+}
