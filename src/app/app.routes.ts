@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 import { AlertaComponent } from './pages/alerta/alerta.component';
+import { LecturaMonitoreoComponent } from './pages/lecturaMonitoreo/lecturaMonitoreo.component';
+import { PuntoAyudaComponent } from './pages/puntoAyuda/puntoAyuda.component';
 import { RecursoAyudaComponent } from './pages/recursoAyuda/recursoAyuda.component';
 import { UsuarioComponent } from './pages/usuario/usuario.component';
 
@@ -15,6 +17,14 @@ export const routes: Routes = [
   {
     path: 'pages/recursoAyuda',
     component: RecursoAyudaComponent,
+  },
+  {
+    path: 'pages/lecturaMonitoreo',
+    component: LecturaMonitoreoComponent,
+  },
+  {
+    path: 'pages/puntoAyuda',
+    component: PuntoAyudaComponent,
   },
   {
     path: '',

@@ -1,0 +1,79 @@
+<router-outlet></router-outlet>
+
+<div class="page-head">
+  <mat-icon class="page-icon">monitoring</mat-icon>
+  <div>
+    <h2>Lecturas de monitoreo</h2>
+    <p>Mediciones registradas y control de umbrales.</p>
+  </div>
+</div>
+
+<mat-form-field>
+  <mat-label>Filtrar</mat-label>
+  <input matInput (keyup)="applyFilter($event)" placeholder="Escriba para buscar" #input>
+</mat-form-field>
+
+<div class="mat-elevation-z8 table-card">
+  <div class="table-scroll">
+  <table mat-table [dataSource]="$dataSource()" matSort>
+
+    <ng-container matColumnDef="idEstacion">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> ID </th>
+      <td mat-cell *matCellDef="let row"> {{row.idEstacion}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="estacionMonitoreo">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> ESTACIÓN </th>
+      <td mat-cell *matCellDef="let row"> {{row.estacionMonitoreo?.nombre}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="valor">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> VALOR MEDIDO </th>
+      <td mat-cell *matCellDef="let row"> {{row.valor}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="unidadMedida">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> UNIDAD DE MEDIDA </th>
+      <td mat-cell *matCellDef="let row"> {{row.unidadMedida}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="fecha">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> FECHA Y HORA </th>
+      <td mat-cell *matCellDef="let row"> {{row.fecha | date:'dd/MM/yyyy HH:mm'}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="exedeUmbral">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> EXCEDE EL UMBRAL </th>
+      <td mat-cell *matCellDef="let row"> <span class="badge" [class.on]="row.exedeUmbral">{{row.exedeUmbral ? 'Sí' : 'No'}}</span> </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef> ACCIONES </th>
+      <td mat-cell *matCellDef="let row">
+        <button mat-flat-button [routerLink]="['edit', row.idEstacion]">
+            <span>Editar</span>
+            <mat-icon>edit</mat-icon>
+        </button>
+
+        <button mat-flat-button class="cancel-button" (click)="delete(row.idEstacion)">
+            <span>Eliminar</span>
+            <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" [attr.colspan]="displayedColumns.length">Sin datos{{ input.value ? ' para "' + input.value + '"' : '' }}</td>
+    </tr>
+  </table>
+  </div>
+
+  <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" aria-label="Seleccionar página"></mat-paginator>
+
+  <button mat-fab class="fab-add" routerLink="/pages/lecturaMonitoreo/new">
+    <mat-icon>add</mat-icon>
+  </button>
+</div>
