@@ -11,7 +11,7 @@ import { switchMap, tap } from 'rxjs';
 import { Brigada } from '../../../model/brigada';
 import { BrigadaService } from '../../../services/brigada.service';
 import { ZonaRiesgo } from '../../../model/zonaRiesgo';
-import { ZonaRiesgoService } from '../../../services/zona-riesgo.service';
+import { ZonaRiesgoService } from '../../../services/zonaRiesgo.service';
 
 @Component({
   imports: [
