@@ -1,0 +1,74 @@
+<router-outlet></router-outlet>
+
+<div class="page-head">
+  <mat-icon class="page-icon">inventory_2</mat-icon>
+  <div>
+    <h2>Recursos de ayuda</h2>
+    <p>Víveres, agua, medicinas y equipos por punto de ayuda.</p>
+  </div>
+</div>
+
+<mat-form-field>
+  <mat-label>Filtrar</mat-label>
+  <input matInput (keyup)="applyFilter($event)" placeholder="Escriba para buscar" #input>
+</mat-form-field>
+
+<div class="mat-elevation-z8 table-card">
+  <div class="table-scroll">
+  <table mat-table [dataSource]="$dataSource()" matSort>
+
+    <ng-container matColumnDef="idRecursoAyuda">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> ID </th>
+      <td mat-cell *matCellDef="let row"> {{row.idRecursoAyuda}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="puntoAyuda">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> PUNTO DE AYUDA </th>
+      <td mat-cell *matCellDef="let row"> {{row.puntoAyuda?.nombre}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="nombre">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> RECURSO </th>
+      <td mat-cell *matCellDef="let row"> {{row.nombre}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="cantidad">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> CANTIDAD </th>
+      <td mat-cell *matCellDef="let row"> {{row.cantidad}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="unidadMedida">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> UNIDAD DE MEDIDA </th>
+      <td mat-cell *matCellDef="let row"> {{row.unidadMedida}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef> ACCIONES </th>
+      <td mat-cell *matCellDef="let row">
+        <button mat-flat-button [routerLink]="['edit', row.idRecursoAyuda]">
+            <span>Editar</span>
+            <mat-icon>edit</mat-icon>
+        </button>
+
+        <button mat-flat-button class="cancel-button" (click)="delete(row.idRecursoAyuda)">
+            <span>Eliminar</span>
+            <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" [attr.colspan]="displayedColumns.length">Sin datos{{ input.value ? ' para "' + input.value + '"' : '' }}</td>
+    </tr>
+  </table>
+  </div>
+
+  <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" aria-label="Seleccionar página"></mat-paginator>
+
+  <button mat-fab class="fab-add" routerLink="/pages/recursoAyuda/new">
+    <mat-icon>add</mat-icon>
+  </button>
+</div>

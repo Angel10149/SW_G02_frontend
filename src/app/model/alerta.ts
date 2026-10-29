@@ -1,6 +1,8 @@
+import { TipoRiesgo } from './tipoRiesgo';
 import { Usuario } from './usuario';
+import { ZonaRiesgo } from './zonaRiesgo';
 
-export interface Nivel {
+export class Nivel {
   idNivel: number;
   codigo: string;
   nombre: string;
