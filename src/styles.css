@@ -1,5 +1,133 @@
-/* You can add global styles to this file, and also import other style files */
+/* Paleta: magma, ceniza, tierra y agua */
+:root {
+  --ec-magma: #8f2d0b;
+  --ec-ember: #d9480f;
+  --ec-ash: #24201e;
+  --ec-earth: #5b3a29;
+  --ec-flood: #0e7490;
+  --ec-sand: #f7f1e8;
+  --ec-line: #e4d8c8;
+}
+
+body {
+  background-color: var(--ec-sand) !important;
+}
+
 .cancel-button {
-  background-color: red !important;
+  background-color: var(--ec-magma) !important;
   color: white !important;
+  margin-left: 8px;
+}
+
+.req {
+  color: #d00000;
+  font-weight: 700;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 4px 16px;
+}
+
+.page-head h2 {
+  margin: 0;
+  color: var(--ec-ash);
+  font-weight: 500;
+}
+
+.page-head p {
+  margin: 2px 0 0;
+  color: #6b5d52;
+  font-size: 14px;
+}
+
+.page-icon {
+  width: 44px;
+  height: 44px;
+  font-size: 30px;
+  line-height: 44px;
+  text-align: center;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--ec-ember), var(--ec-magma));
+}
+
+.table-card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  padding-bottom: 72px;
+  position: relative;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-card .mat-mdc-header-row {
+  background: #f1e6d8;
+}
+
+.table-card th.mat-mdc-header-cell {
+  color: var(--ec-earth);
+  font-weight: 600;
+}
+
+.fab-add {
+  position: absolute !important;
+  right: 20px;
+  bottom: 16px;
+}
+
+.badge,
+.chip,
+.estado {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #e8e2da;
+  color: var(--ec-ash);
+  margin: 1px 2px;
+}
+
+.badge.on {
+  background: #d7ecd9;
+  color: #1b5e20;
+}
+
+.chip {
+  background: #dff1f6;
+  color: #0b5568;
+}
+
+.estado-PENDIENTE { background: #ffe3c2; color: #7a3b00; }
+.estado-EN_ATENCION { background: #cfe8f1; color: #0b5568; }
+.estado-ATENDIDO { background: #d7ecd9; color: #1b5e20; }
+.estado-DESCARTADO { background: #e8e2da; color: #555; }
+
+.form-title {
+  margin: 0 0 12px;
+  color: var(--ec-earth);
+  font-weight: 500;
+}
+
+.toggle-row {
+  margin: 4px 0 16px;
+}
+
+.actions {
+  display: flex;
+  margin-top: 8px;
+}
+
+/* El asterisco rojo se dibuja en la etiqueta; se oculta el que agrega Material */
+.mat-mdc-form-field-required-marker {
+  display: none !important;
+}
+
+td.mat-mdc-cell:last-child {
+  white-space: nowrap;
 }
