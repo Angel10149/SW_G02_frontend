@@ -1,0 +1,120 @@
+<form [formGroup]="$form()" (submit)="operate()" class="example-container" #frm="ngForm">
+
+    <h3 class="form-title">{{ $isEdit() ? 'Editar' : 'Nuevo' }} · Reporte de incidente</h3>
+
+    <div [hidden]="true">
+        <mat-form-field>
+            <mat-label>ID</mat-label>
+            <input matInput placeholder="ID" formControlName="id">
+        </mat-form-field>
+    </div>
+
+    <mat-form-field>
+        <mat-label>Zona <span class="req">*</span></mat-label>
+        <mat-select formControlName="zona" [compareWith]="cmp_zona">
+            @for (o of $opt_zona(); track o.idZona) {
+                <mat-option [value]="o">{{ o.nombre }}</mat-option>
+            }
+        </mat-select>
+        @if (err('zona', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Nombre del ciudadano <span class="req">*</span></mat-label>
+        <input matInput formControlName="nombreCiudadano">
+        @if (err('nombreCiudadano', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('nombreCiudadano', 'minlength')) {
+            <small class="invalid">Mínimo 2 caracteres</small>
+        }
+        @if (err('nombreCiudadano', 'maxlength')) {
+            <small class="invalid">Máximo 80 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Apellido del ciudadano <span class="req">*</span></mat-label>
+        <input matInput formControlName="apellidoCiudadano">
+        @if (err('apellidoCiudadano', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('apellidoCiudadano', 'minlength')) {
+            <small class="invalid">Mínimo 2 caracteres</small>
+        }
+        @if (err('apellidoCiudadano', 'maxlength')) {
+            <small class="invalid">Máximo 80 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Documento</mat-label>
+        <input matInput formControlName="documentoCiudadano">
+        @if (err('documentoCiudadano', 'maxlength')) {
+            <small class="invalid">Máximo 20 caracteres</small>
+        }
+        @if (err('documentoCiudadano', 'pattern')) {
+            <small class="invalid">Solo letras y números</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Teléfono</mat-label>
+        <input matInput formControlName="telefonoCiudadano">
+        @if (err('telefonoCiudadano', 'maxlength')) {
+            <small class="invalid">Máximo 20 caracteres</small>
+        }
+        @if (err('telefonoCiudadano', 'pattern')) {
+            <small class="invalid">Solo números, espacios o +</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Descripción del incidente <span class="req">*</span></mat-label>
+        <textarea matInput rows="3" formControlName="descripcion"></textarea>
+        @if (err('descripcion', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('descripcion', 'minlength')) {
+            <small class="invalid">Mínimo 5 caracteres</small>
+        }
+        @if (err('descripcion', 'maxlength')) {
+            <small class="invalid">Máximo 500 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Fecha y hora <span class="req">*</span></mat-label>
+        <input matInput type="datetime-local" formControlName="fecha">
+        @if (err('fecha', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Estado <span class="req">*</span></mat-label>
+        <mat-select formControlName="estado">
+            @for (o of opt_estado; track o) {
+                <mat-option [value]="o">{{ o }}</mat-option>
+            }
+        </mat-select>
+        @if (err('estado', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+            <span>Guardar</span>
+            <mat-icon>done</mat-icon>
+        </button>
+
+        <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/reporteIncidente">
+            <span>Cancelar</span>
+            <mat-icon>cancel</mat-icon>
+        </button>
+    </div>
+
+</form>
