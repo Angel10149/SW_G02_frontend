@@ -10,7 +10,7 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { switchMap, tap } from 'rxjs';
 import { TipoRiesgo } from '../../model/tipoRiesgo';
-import { TipoRiesgoService } from '../../services/tipo-riesgo.service';
+import { TipoRiesgoService } from '../../services/tipoRiesgo.service';
 
 @Component({
   imports: [
@@ -25,8 +25,8 @@ import { TipoRiesgoService } from '../../services/tipo-riesgo.service';
     RouterLink,
   ],
   selector: 'app-tipo-riesgo',
-  styleUrl: './tipo-riesgo.component.css',
-  templateUrl: './tipo-riesgo.component.html',
+  styleUrl: './tipoRiesgo.component.css',
+  templateUrl: './tipoRiesgo.component.html',
 })
 export class TipoRiesgoComponent {
 

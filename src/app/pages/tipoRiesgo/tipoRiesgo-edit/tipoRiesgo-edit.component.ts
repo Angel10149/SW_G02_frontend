@@ -8,7 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap, tap } from 'rxjs';
 import { TipoRiesgo } from '../../../model/tipoRiesgo';
-import { TipoRiesgoService } from '../../../services/tipo-riesgo.service';
+import { TipoRiesgoService } from '../../../services/tipoRiesgo.service';
 
 
 @Component({
@@ -21,8 +21,8 @@ import { TipoRiesgoService } from '../../../services/tipo-riesgo.service';
     RouterLink
   ],
   selector: 'app-tipo-riesgo-edit',
-  styleUrl: './tipo-riesgo-edit.component.css',
-  templateUrl: './tipo-riesgo-edit.component.html',
+  styleUrl: './tipoRiesgo-edit.component.css',
+  templateUrl: './tipoRiesgo-edit.component.html',
 })
 export class TipoRiesgoEditComponent {
   private readonly route = inject(ActivatedRoute);
@@ -78,7 +78,7 @@ export class TipoRiesgoEditComponent {
       tap(() => this.service.setMessageChange(isEdit ? 'ACTUALIZADO' : 'CREADO'))
     )
     .subscribe({
-      next: () => this.router.navigate(['/pages/tipo-riesgo']),
+      next: () => this.router.navigate(['/pages/tipoRiesgo']),
       error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
     });
   }
