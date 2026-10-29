@@ -1,9 +1,11 @@
-import { inject, Service, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Usuario } from '../model/usuario';
 
-@Service()
+@Injectable({
+  providedIn: 'root',
+})
 export class UsuarioService {
 
   private url = `${environment.HOST}/v1/usuario`;

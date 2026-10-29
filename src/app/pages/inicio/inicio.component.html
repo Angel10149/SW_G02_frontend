@@ -1,0 +1,115 @@
+
+<section class="hero">
+  <div class="hero-text">
+    <span class="hero-tag">Fenómeno El Niño Costero</span>
+    <h1>Sistema para la Gestión de Emergencias</h1>
+    <p>Monitoreo de zonas de riesgo, emisión de alertas y coordinación de brigadas ante lluvias intensas, inundaciones y huaicos.</p>
+  </div>
+  <svg class="hero-art" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 110 L90 50 L150 90 L240 20 L330 95 L410 55 L500 100 L600 40 L600 160 L0 160Z" fill="rgba(0,0,0,.28)"/>
+    <path d="M0 125 Q75 100 150 125 T300 125 T450 125 T600 125 L600 160 L0 160Z" fill="rgba(14,116,144,.75)"/>
+    <path d="M0 140 Q75 118 150 140 T300 140 T450 140 T600 140 L600 160 L0 160Z" fill="rgba(8,145,178,.9)"/>
+  </svg>
+</section>
+
+@for (g of groups; track g) {
+  <h3 class="group-title">{{ g }}</h3>
+  <div class="cards">
+    @switch (g) {
+      @case ('Monitoreo') {
+      <a class="card g-Monitoreo" routerLink="/pages/zona-riesgo">
+        <mat-icon>landslide</mat-icon>
+        <div class="card-body">
+          <span class="card-title">Zonas de riesgo</span>
+          <span class="card-desc">Sectores expuestos a inundaciónes, huaicos y deslizamientos.</span>
+        </div>
+        <span class="card-count">{{ $counts()['zona-riesgo'] ?? '–' }}</span>
+      </a>
+      <a class="card g-Monitoreo" routerLink="/pages/tipo-riesgo">
+        <mat-icon>tsunami</mat-icon>
+        <div class="card-body">
+          <span class="card-title">Tipos de riesgo</span>
+          <span class="card-desc">Clasificación de amenazas: lluvias, inundación, huayco, sismo.</span>
+        </div>
+        <span class="card-count">{{ $counts()['tipo-riesgo'] ?? '–' }}</span>
+      </a>
+      <a class="card g-Monitoreo" routerLink="/pages/estacion-monitoreo">
+        <mat-icon>sensors</mat-icon>
+        <div class="card-body">
+          <span class="card-title">Estaciones de monitoreo</span>
+          <span class="card-desc">Sensores y puntos de medición instalados por zona.</span>
+        </div>
+        <span class="card-count">{{ $counts()['estacion-monitoreo'] ?? '–' }}</span>
+      </a>
+      <a class="card g-Monitoreo" routerLink="/pages/lecturaMonitoreo">
+        <mat-icon>monitoring</mat-icon>
+        <div class="card-body">
+          <span class="card-title">Lecturas de monitoreo</span>
+          <span class="card-desc">Mediciones registradas y control de umbrales.</span>
+        </div>
+        <span class="card-count">{{ $counts()['lectura-monitoreo'] ?? '–' }}</span>
+      </a>
+      }
+      @case ('Respuesta') {
+      <a class="card g-Respuesta" routerLink="/pages/alerta">
+        <mat-icon>crisis_alert</mat-icon>
+        <div class="card-body">
+          <span class="card-title">Alertas</span>
+          <span class="card-desc">Alertas oficiales emitidas a la población.</span>
+        </div>
+        <span class="card-count">{{ $counts()['alerta'] ?? '–' }}</span>
+      </a>
+      <a class="card g-Respuesta" routerLink="/pages/reporte-incidente">
+        <mat-icon>report</mat-icon>
+        <div class="card-body">
+          <span class="card-title">Reportes de incidente</span>
+          <span class="card-desc">Reportes enviados por ciudadanos desde el terreno.</span>
+        </div>
+        <span class="card-count">{{ $counts()['reporte-incidente'] ?? '–' }}</span>
+      </a>
+      <a class="card g-Respuesta" routerLink="/pages/puntoAyuda">
+        <mat-icon>health_and_safety</mat-icon>
+        <div class="card-body">
+          <span class="card-title">Puntos de ayuda</span>
+          <span class="card-desc">Albergues, centros de salud y puntos de evacuación.</span>
+        </div>
+        <span class="card-count">{{ $counts()['punto-ayuda'] ?? '–' }}</span>
+      </a>
+      <a class="card g-Respuesta" routerLink="/pages/recursoAyuda">
+        <mat-icon>inventory_2</mat-icon>
+        <div class="card-body">
+          <span class="card-title">Recursos de ayuda</span>
+          <span class="card-desc">Víveres, agua, medicinas y equipos por punto de ayuda.</span>
+        </div>
+        <span class="card-count">{{ $counts()['recurso-ayuda'] ?? '–' }}</span>
+      </a>
+      }
+      @case ('Personas') {
+      <a class="card g-Personas" routerLink="/pages/brigada">
+        <mat-icon>groups</mat-icon>
+        <div class="card-body">
+          <span class="card-title">Brigadas</span>
+          <span class="card-desc">Equipos de respuesta asignados a cada zona.</span>
+        </div>
+        <span class="card-count">{{ $counts()['brigada'] ?? '–' }}</span>
+      </a>
+      <a class="card g-Personas" routerLink="/pages/voluntario">
+        <mat-icon>volunteer_activism</mat-icon>
+        <div class="card-body">
+          <span class="card-title">Voluntarios</span>
+          <span class="card-desc">Personas que apoyan en la atención de emergencias.</span>
+        </div>
+        <span class="card-count">{{ $counts()['voluntario'] ?? '–' }}</span>
+      </a>
+      <a class="card g-Personas" routerLink="/pages/usuario">
+        <mat-icon>manage_accounts</mat-icon>
+        <div class="card-body">
+          <span class="card-title">Usuarios</span>
+          <span class="card-desc">Operadores, brigadistas y ciudadanos registrados.</span>
+        </div>
+        <span class="card-count">{{ $counts()['usuario'] ?? '–' }}</span>
+      </a>
+      }
+    }
+  </div>
+}
