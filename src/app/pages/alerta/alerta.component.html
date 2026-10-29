@@ -1,0 +1,84 @@
+<router-outlet></router-outlet>
+
+<div class="page-head">
+  <mat-icon class="page-icon">crisis_alert</mat-icon>
+  <div>
+    <h2>Alertas</h2>
+    <p>Alertas oficiales emitidas a la población.</p>
+  </div>
+</div>
+
+<mat-form-field>
+  <mat-label>Filtrar</mat-label>
+  <input matInput (keyup)="applyFilter($event)" placeholder="Escriba para buscar" #input>
+</mat-form-field>
+
+<div class="mat-elevation-z8 table-card">
+  <div class="table-scroll">
+  <table mat-table [dataSource]="$dataSource()" matSort>
+
+    <ng-container matColumnDef="idAlerta">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> ID </th>
+      <td mat-cell *matCellDef="let row"> {{row.idAlerta}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="zonaRiesgo">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> ZONA DE RIESGO </th>
+      <td mat-cell *matCellDef="let row"> {{row.zonaRiesgo?.nombre}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="tipoRiesgo">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> TIPO DE RIESGO </th>
+      <td mat-cell *matCellDef="let row"> {{row.tipoRiesgo?.nombre}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="niveles">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> NIVELES DE ALERTA </th>
+      <td mat-cell *matCellDef="let row"> @for (n of row.niveles; track n.idNivel) { <span class="chip">{{n.nombre}}</span> } </td>
+    </ng-container>
+
+    <ng-container matColumnDef="descripcion">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> DESCRIPCIÓN </th>
+      <td mat-cell *matCellDef="let row"> {{row.descripcion}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="fechaEmision">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> FECHA DE EMISIÓN </th>
+      <td mat-cell *matCellDef="let row"> {{row.fechaEmision | date:'dd/MM/yyyy HH:mm'}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="enabled">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> ALERTA VIGENTE </th>
+      <td mat-cell *matCellDef="let row"> <span class="badge" [class.on]="row.enabled">{{row.enabled ? 'Sí' : 'No'}}</span> </td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef> ACCIONES </th>
+      <td mat-cell *matCellDef="let row">
+        <button mat-flat-button [routerLink]="['edit', row.idAlerta]">
+            <span>Editar</span>
+            <mat-icon>edit</mat-icon>
+        </button>
+
+        <button mat-flat-button class="cancel-button" (click)="delete(row.idAlerta)">
+            <span>Eliminar</span>
+            <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+    <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" [attr.colspan]="displayedColumns.length">Sin datos{{ input.value ? ' para "' + input.value + '"' : '' }}</td>
+    </tr>
+  </table>
+  </div>
+
+  <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" aria-label="Seleccionar página"></mat-paginator>
+
+  <button mat-fab class="fab-add" routerLink="/pages/alerta/new">
+    <mat-icon>add</mat-icon>
+  </button>
+</div>
