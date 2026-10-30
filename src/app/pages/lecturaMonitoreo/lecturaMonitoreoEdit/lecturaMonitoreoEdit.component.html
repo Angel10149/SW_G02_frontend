@@ -1,0 +1,67 @@
+<form [formGroup]="$form()" (submit)="operate()" class="example-container" #frm="ngForm">
+
+    <h3 class="form-title">{{ $isEdit() ? 'Editar' : 'Nuevo' }} · Lectura de monitoreo</h3>
+
+    <div [hidden]="true">
+        <mat-form-field>
+            <mat-label>ID</mat-label>
+            <input matInput placeholder="ID" formControlName="idEstacion">
+        </mat-form-field>
+    </div>
+
+    <mat-form-field>
+        <mat-label>Estación <span class="req">*</span></mat-label>
+        <mat-select formControlName="estacionMonitoreo" [compareWith]="cmp_estacionMonitoreo">
+            @for (o of $opt_estacionMonitoreo(); track o.idEstacionMonitoreo) {
+                <mat-option [value]="o">{{ o.nombre }}</mat-option>
+            }
+        </mat-select>
+        @if (err('estacionMonitoreo', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Valor medido <span class="req">*</span></mat-label>
+        <input matInput type="number" step="any" formControlName="valor">
+        @if (err('valor', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Unidad de medida <span class="req">*</span></mat-label>
+        <input matInput formControlName="unidadMedida">
+        @if (err('unidadMedida', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('unidadMedida', 'maxlength')) {
+            <small class="invalid">Máximo 30 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Fecha y hora <span class="req">*</span></mat-label>
+        <input matInput type="datetime-local" formControlName="fecha">
+        @if (err('fecha', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <div class="toggle-row">
+        <mat-slide-toggle formControlName="exedeUmbral">Excede el umbral</mat-slide-toggle>
+    </div>
+
+    <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+            <span>Guardar</span>
+            <mat-icon>done</mat-icon>
+        </button>
+
+        <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/lecturaMonitoreo">
+            <span>Cancelar</span>
+            <mat-icon>cancel</mat-icon>
+        </button>
+    </div>
+
+</form>

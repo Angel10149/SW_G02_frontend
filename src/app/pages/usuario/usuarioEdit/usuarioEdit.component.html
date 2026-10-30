@@ -1,0 +1,96 @@
+<form [formGroup]="$form()" (submit)="operate()" class="example-container" #frm="ngForm">
+
+    <h3 class="form-title">{{ $isEdit() ? 'Editar' : 'Nuevo' }} · Usuario</h3>
+
+    <div [hidden]="true">
+        <mat-form-field>
+            <mat-label>ID</mat-label>
+            <input matInput placeholder="ID" formControlName="idUsuario">
+        </mat-form-field>
+    </div>
+
+    <mat-form-field>
+        <mat-label>Usuario <span class="req">*</span></mat-label>
+        <input matInput formControlName="userName">
+        @if (err('userName', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('userName', 'minlength')) {
+            <small class="invalid">Mínimo 4 caracteres</small>
+        }
+        @if (err('userName', 'maxlength')) {
+            <small class="invalid">Máximo 60 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Contraseña <span class="req">*</span></mat-label>
+        <input matInput type="password" autocomplete="new-password" formControlName="password">
+        @if (err('password', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('password', 'minlength')) {
+            <small class="invalid">Mínimo 6 caracteres</small>
+        }
+        @if (err('password', 'maxlength')) {
+            <small class="invalid">Máximo 120 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Rol <span class="req">*</span></mat-label>
+        <mat-select formControlName="rol" [compareWith]="cmp_rol">
+            @for (o of cat_rol; track o.idRol) {
+                <mat-option [value]="o">{{ o.nombre }}</mat-option>
+            }
+        </mat-select>
+        @if (err('rol', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Nombre <span class="req">*</span></mat-label>
+        <input matInput formControlName="nombre">
+        @if (err('nombre', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('nombre', 'minlength')) {
+            <small class="invalid">Mínimo 2 caracteres</small>
+        }
+        @if (err('nombre', 'maxlength')) {
+            <small class="invalid">Máximo 60 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Apellido <span class="req">*</span></mat-label>
+        <input matInput formControlName="apellido">
+        @if (err('apellido', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('apellido', 'minlength')) {
+            <small class="invalid">Mínimo 2 caracteres</small>
+        }
+        @if (err('apellido', 'maxlength')) {
+            <small class="invalid">Máximo 60 caracteres</small>
+        }
+    </mat-form-field>
+
+    <div class="toggle-row">
+        <mat-slide-toggle formControlName="enabled">Usuario activo</mat-slide-toggle>
+    </div>
+
+    <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+            <span>Guardar</span>
+            <mat-icon>done</mat-icon>
+        </button>
+
+        <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/usuario">
+            <span>Cancelar</span>
+            <mat-icon>cancel</mat-icon>
+        </button>
+    </div>
+
+</form>

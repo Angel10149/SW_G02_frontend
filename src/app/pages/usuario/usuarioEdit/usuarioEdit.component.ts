@@ -1,0 +1,97 @@
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { switchMap, tap } from 'rxjs';
+import { Rol, Usuario } from '../../../model/usuario';
+import { UsuarioService } from '../../../services/usuario.service';
+
+@Component({
+  imports: [
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatIconModule,
+    MatSelectModule,
+    MatSlideToggleModule,
+    RouterLink
+  ],
+  selector: 'app-usuarioEdit',
+  styleUrl: './usuarioEdit.component.css',
+  templateUrl: './usuarioEdit.component.html',
+})
+export class UsuarioEditComponent {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly service = inject(UsuarioService);
+
+  protected $form = signal(new FormGroup({
+    idUsuario: new FormControl<number | null>(null),
+    userName: new FormControl<string>('', [ Validators.required, Validators.minLength(4), Validators.maxLength(60) ]),
+    password: new FormControl<string>('', [ Validators.required, Validators.minLength(6), Validators.maxLength(120) ]),
+    rol: new FormControl<any>(null, [ Validators.required ]),
+    nombre: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(60) ]),
+    apellido: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(60) ]),
+    enabled: new FormControl<boolean>(true),
+  }));
+
+  protected readonly cat_rol: Rol[] = [
+    { idRol: 1, nombre: 'Administrador', descripcion: 'Gestiona usuarios, roles, permisos y la configuración general del sistema.' },
+    { idRol: 2, nombre: 'Operador de Defensa Civil', descripcion: 'Revisa reportes, valida emergencias, gestiona alertas oficiales y coordina la atención de incidentes.' },
+    { idRol: 3, nombre: 'Brigadista', descripcion: 'Atiende emergencias asignadas, registra acciones realizadas y actualiza el estado de las intervenciones.' },
+    { idRol: 4, nombre: 'Ciudadano', descripcion: 'Registra reportes de riesgos o emergencias y consulta alertas e información preventiva.' },
+  ];
+  protected readonly cmp_rol = (a: any, b: any) => a && b ? a.idRol === b.idRol : a === b;
+
+  private readonly $params = toSignal(this.route.params, { initialValue: {} });
+  protected $id = computed(() => this.$params()['id']);
+  protected $isEdit = computed(() => !!this.$id());
+  protected $f = computed(() => this.$form().controls);
+
+  constructor() {
+    effect(() => {
+      const id = this.$id();
+      if (id) {
+        this.service.findById(id).subscribe((data: any) => {
+          this.$form().patchValue(data);
+        });
+      }
+    });
+  }
+
+  protected err(name: string, code: string): boolean {
+    const c = (this.$f() as any)[name];
+    return !!(c?.errors?.[code] && c.touched);
+  }
+
+  operate() {
+    const form = this.$form();
+    const isEdit = this.$isEdit();
+    const id = this.$id();
+
+    if (form.invalid) return;
+
+    const body: any = form.getRawValue();
+
+    const obj = body as Usuario;
+
+    const operation$ = isEdit ? this.service.update(id, obj) : this.service.save(obj);
+
+    operation$.pipe(
+      switchMap(() => this.service.findAll()),
+      tap(data => this.service.setusuarioChange(data)),
+      tap(() => this.service.setMessageChange(isEdit ? 'ACTUALIZADO' : 'CREADO'))
+    )
+    .subscribe({
+      next: () => this.router.navigate(['/pages/usuario']),
+      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+    });
+  }
+}
