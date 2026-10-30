@@ -4,6 +4,7 @@ import { AlertaEditComponent } from './pages/alerta/alertaEdit/alertaEdit.compon
 import { BrigadaComponent } from './pages/brigada/brigada.component';
 import { BrigadaEditComponent } from './pages/brigada/brigada-edit/brigada-edit.component';
 import { EstacionMonitoreoComponent } from './pages/estacionMonitoreo/estacionMonitoreo.component';
+import { EstacionMonitoreoEditComponent } from './pages/estacionMonitoreo/estacionMonitoreoEdit/estacionMonitoreoEdit.component';
 import { InicioComponent } from './pages/inicio/inicio.component';
 import { LecturaMonitoreoComponent } from './pages/lecturaMonitoreo/lecturaMonitoreo.component';
 import { LecturaMonitoreoEditComponent } from './pages/lecturaMonitoreo/lecturaMonitoreoEdit/lecturaMonitoreoEdit.component';
@@ -20,6 +21,7 @@ import { UsuarioEditComponent } from './pages/usuario/usuarioEdit/usuarioEdit.co
 import { VoluntarioComponent } from './pages/voluntario/voluntario.component';
 import { VoluntarioEditComponent } from './pages/voluntario/voluntario-edit/voluntario-edit.component';
 import { ZonaRiesgoComponent } from './pages/zonaRiesgo/zonaRiesgo.component';
+import { ZonaRiesgoEditComponent } from './pages/zonaRiesgo/zonaRiesgoEdit/zonaRiesgoEdit.component';
 
 export const routes: Routes = [
   {
@@ -29,6 +31,10 @@ export const routes: Routes = [
   {
     path: 'pages/zonaRiesgo',
     component: ZonaRiesgoComponent,
+    children: [
+      { path: 'new', component: ZonaRiesgoEditComponent },
+      { path: 'edit/:id', component: ZonaRiesgoEditComponent },
+    ],
   },
   {
     path: 'pages/tipoRiesgo',
@@ -41,6 +47,10 @@ export const routes: Routes = [
   {
     path: 'pages/estacionMonitoreo',
     component: EstacionMonitoreoComponent,
+    children: [
+      { path: 'new', component: EstacionMonitoreoEditComponent },
+      { path: 'edit/:id', component: EstacionMonitoreoEditComponent },
+    ],
   },
   {
     path: 'pages/lecturaMonitoreo',

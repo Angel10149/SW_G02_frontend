@@ -1,0 +1,93 @@
+<form [formGroup]="$form()" (submit)="operate()" class="example-container" #frm="ngForm">
+
+    <h3 class="form-title">{{ $isEdit() ? 'Editar' : 'Nuevo' }} · Zona de riesgo</h3>
+
+    <div [hidden]="true">
+        <mat-form-field>
+            <mat-label>ID</mat-label>
+            <input matInput placeholder="ID" formControlName="idZona">
+        </mat-form-field>
+    </div>
+
+    <mat-form-field>
+        <mat-label>Nombre <span class="req">*</span></mat-label>
+        <input matInput formControlName="nombre">
+        @if (err('nombre', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('nombre', 'minlength')) {
+            <small class="invalid">Mínimo 3 caracteres</small>
+        }
+        @if (err('nombre', 'maxlength')) {
+            <small class="invalid">Máximo 120 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Distrito <span class="req">*</span></mat-label>
+        <input matInput formControlName="distrito">
+        @if (err('distrito', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('distrito', 'minlength')) {
+            <small class="invalid">Mínimo 3 caracteres</small>
+        }
+        @if (err('distrito', 'maxlength')) {
+            <small class="invalid">Máximo 100 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>ID del nivel de riesgo <span class="req">*</span></mat-label>
+        <input matInput type="number" min="1" formControlName="nivelRiesgoId">
+        @if (err('nivelRiesgoId', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('nivelRiesgoId', 'min')) {
+            <small class="invalid">El ID debe ser mayor que 0</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Población estimada</mat-label>
+        <input matInput type="number" formControlName="poblacionEstimada">
+        @if (err('poblacionEstimada', 'min')) {
+            <small class="invalid">El valor mínimo es 0</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Latitud</mat-label>
+        <input matInput type="number" step="any" formControlName="latitud">
+        @if (err('latitud', 'min')) {
+            <small class="invalid">El valor mínimo es -90</small>
+        }
+        @if (err('latitud', 'max')) {
+            <small class="invalid">El valor máximo es 90</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Longitud</mat-label>
+        <input matInput type="number" step="any" formControlName="longitud">
+        @if (err('longitud', 'min')) {
+            <small class="invalid">El valor mínimo es -180</small>
+        }
+        @if (err('longitud', 'max')) {
+            <small class="invalid">El valor máximo es 180</small>
+        }
+    </mat-form-field>
+
+    <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+            <span>Guardar</span>
+            <mat-icon>done</mat-icon>
+        </button>
+
+        <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/zonaRiesgo">
+            <span>Cancelar</span>
+            <mat-icon>cancel</mat-icon>
+        </button>
+    </div>
+
+</form>

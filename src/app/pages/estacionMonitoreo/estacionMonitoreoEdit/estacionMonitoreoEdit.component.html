@@ -1,0 +1,54 @@
+<form [formGroup]="$form()" (submit)="operate()" class="example-container" #frm="ngForm">
+
+    <h3 class="form-title">{{ $isEdit() ? 'Editar' : 'Nuevo' }} · Estación de monitoreo</h3>
+
+    <mat-form-field>
+        <mat-label>Nombre <span class="req">*</span></mat-label>
+        <input matInput formControlName="nombre">
+        @if (err('nombre', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('nombre', 'minlength')) {
+            <small class="invalid">Mínimo 3 caracteres</small>
+        }
+        @if (err('nombre', 'maxlength')) {
+            <small class="invalid">Máximo 120 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>ID del tipo de estación <span class="req">*</span></mat-label>
+        <input matInput type="number" min="1" formControlName="tipoId">
+        @if (err('tipoId', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('tipoId', 'min')) {
+            <small class="invalid">El ID debe ser mayor que 0</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Zona de riesgo <span class="req">*</span></mat-label>
+        <mat-select formControlName="zonaRiesgo" [compareWith]="cmp_zonaRiesgo">
+            @for (o of $opt_zonaRiesgo(); track o.idZona) {
+                <mat-option [value]="o">{{ o.nombre }}</mat-option>
+            }
+        </mat-select>
+        @if (err('zonaRiesgo', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+            <span>Guardar</span>
+            <mat-icon>done</mat-icon>
+        </button>
+
+        <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/estacionMonitoreo">
+            <span>Cancelar</span>
+            <mat-icon>cancel</mat-icon>
+        </button>
+    </div>
+
+</form>
