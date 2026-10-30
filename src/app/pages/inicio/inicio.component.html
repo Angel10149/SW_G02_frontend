@@ -1,4 +1,3 @@
-
 <section class="hero">
   <div class="hero-text">
     <span class="hero-tag">Fenómeno El Niño Costero</span>
@@ -17,7 +16,7 @@
   <div class="cards">
     @switch (g) {
       @case ('Monitoreo') {
-      <a class="card g-Monitoreo" routerLink="/pages/zona-riesgo">
+      <a class="card g-Monitoreo" routerLink="/pages/zonaRiesgo">
         <mat-icon>landslide</mat-icon>
         <div class="card-body">
           <span class="card-title">Zonas de riesgo</span>
@@ -25,7 +24,7 @@
         </div>
         <span class="card-count">{{ $counts()['zonaRiesgo'] ?? '–' }}</span>
       </a>
-      <a class="card g-Monitoreo" routerLink="/pages/tipo-riesgo">
+      <a class="card g-Monitoreo" routerLink="/pages/tipoRiesgo">
         <mat-icon>tsunami</mat-icon>
         <div class="card-body">
           <span class="card-title">Tipos de riesgo</span>
@@ -33,7 +32,7 @@
         </div>
         <span class="card-count">{{ $counts()['tipoRiesgo'] ?? '–' }}</span>
       </a>
-      <a class="card g-Monitoreo" routerLink="/pages/estacion-monitoreo">
+      <a class="card g-Monitoreo" routerLink="/pages/estacionMonitoreo">
         <mat-icon>sensors</mat-icon>
         <div class="card-body">
           <span class="card-title">Estaciones de monitoreo</span>
@@ -59,7 +58,7 @@
         </div>
         <span class="card-count">{{ $counts()['alerta'] ?? '–' }}</span>
       </a>
-      <a class="card g-Respuesta" routerLink="/pages/reporte-incidente">
+      <a class="card g-Respuesta" routerLink="/pages/reporteIncidente">
         <mat-icon>report</mat-icon>
         <div class="card-body">
           <span class="card-title">Reportes de incidente</span>
