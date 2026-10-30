@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { AlertaComponent } from './pages/alerta/alerta.component';
+import { AlertaEditComponent } from './pages/alerta/alertaEdit/alertaEdit.component';
 import { BrigadaComponent } from './pages/brigada/brigada.component';
 import { BrigadaEditComponent } from './pages/brigada/brigada-edit/brigada-edit.component';
 import { EstacionMonitoreoComponent } from './pages/estacionMonitoreo/estacionMonitoreo.component';
@@ -9,6 +10,7 @@ import { LecturaMonitoreoEditComponent } from './pages/lecturaMonitoreo/lecturaM
 import { PuntoAyudaComponent } from './pages/puntoAyuda/puntoAyuda.component';
 import { PuntoAyudaEditComponent } from './pages/puntoAyuda/puntoAyudaEdit/puntoAyudaEdit.component';
 import { RecursoAyudaComponent } from './pages/recursoAyuda/recursoAyuda.component';
+import { RecursoAyudaEditComponent } from './pages/recursoAyuda/recursoAyudaEdit/recursoAyudaEdit.component';
 import { ReporteIncidenteComponent } from './pages/reporteIncidente/reporteIncidente.component';
 import { ReporteIncidenteEditComponent } from './pages/reporteIncidente/reporteIncidente-edit/reporteIncidente-edit.component';
 import { TipoRiesgoComponent } from './pages/tipoRiesgo/tipoRiesgo.component';
@@ -51,6 +53,10 @@ export const routes: Routes = [
   {
     path: 'pages/alerta',
     component: AlertaComponent,
+    children: [
+      { path: 'new', component: AlertaEditComponent },
+      { path: 'edit/:id', component: AlertaEditComponent },
+    ],
   },
   {
     path: 'pages/reporteIncidente',
@@ -71,6 +77,10 @@ export const routes: Routes = [
   {
     path: 'pages/recursoAyuda',
     component: RecursoAyudaComponent,
+    children: [
+      { path: 'new', component: RecursoAyudaEditComponent },
+      { path: 'edit/:id', component: RecursoAyudaEditComponent },
+    ],
   },
   {
     path: 'pages/brigada',

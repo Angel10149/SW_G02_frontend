@@ -1,0 +1,102 @@
+<form [formGroup]="$form()" (submit)="operate()" class="example-container" #frm="ngForm">
+
+    <h3 class="form-title">{{ $isEdit() ? 'Editar' : 'Nuevo' }} · Alerta</h3>
+
+    <mat-form-field>
+        <mat-label>ID <span class="req">*</span></mat-label>
+        <input matInput type="number" formControlName="idAlerta">
+        @if (err('idAlerta', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('idAlerta', 'min')) {
+            <small class="invalid">El valor mínimo es 1</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Zona de riesgo <span class="req">*</span></mat-label>
+        <mat-select formControlName="zonaRiesgo" [compareWith]="cmp_zonaRiesgo">
+            @for (o of $opt_zonaRiesgo(); track o.idZona) {
+                <mat-option [value]="o">{{ o.nombre }}</mat-option>
+            }
+        </mat-select>
+        @if (err('zonaRiesgo', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Tipo de riesgo <span class="req">*</span></mat-label>
+        <mat-select formControlName="tipoRiesgo" [compareWith]="cmp_tipoRiesgo">
+            @for (o of $opt_tipoRiesgo(); track o.id) {
+                <mat-option [value]="o">{{ o.nombre }}</mat-option>
+            }
+        </mat-select>
+        @if (err('tipoRiesgo', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Emitida por <span class="req">*</span></mat-label>
+        <mat-select formControlName="usuario" [compareWith]="cmp_usuario">
+            @for (o of $opt_usuario(); track o.idUsuario) {
+                <mat-option [value]="o">{{ o.userName }}</mat-option>
+            }
+        </mat-select>
+        @if (err('usuario', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Nivel de alerta <span class="req">*</span></mat-label>
+        <mat-select formControlName="nivel" [compareWith]="cmp_nivel">
+            @for (o of [1, 2, 3]; track o) {
+                <mat-option [value]="{ idNivel: o }">Nivel {{ o }}</mat-option>
+            }
+        </mat-select>
+        @if (err('nivel', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Descripción <span class="req">*</span></mat-label>
+        <textarea matInput rows="3" formControlName="descripcion"></textarea>
+        @if (err('descripcion', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('descripcion', 'minlength')) {
+            <small class="invalid">Mínimo 5 caracteres</small>
+        }
+        @if (err('descripcion', 'maxlength')) {
+            <small class="invalid">Máximo 120 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Fecha de emisión <span class="req">*</span></mat-label>
+        <input matInput type="datetime-local" formControlName="fechaEmision">
+        @if (err('fechaEmision', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <div class="toggle-row">
+        <mat-slide-toggle formControlName="enabled">Alerta vigente</mat-slide-toggle>
+    </div>
+
+    <div class="actions">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+            <span>Guardar</span>
+            <mat-icon>done</mat-icon>
+        </button>
+
+        <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/alerta">
+            <span>Cancelar</span>
+            <mat-icon>cancel</mat-icon>
+        </button>
+    </div>
+
+</form>
