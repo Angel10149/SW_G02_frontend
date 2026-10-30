@@ -11,8 +11,8 @@
 
     <mat-form-field>
         <mat-label>Estación <span class="req">*</span></mat-label>
-        <mat-select formControlName="estacionMonitoreo" [compareWith]="cmp_estacionMonitoreo">
-            @for (o of $opt_estacionMonitoreo(); track o.idEstacionMonitoreo) {
+        <mat-select formControlName="estacionMonitoreo" [compareWith]="cmpEstacionMonitoreo">
+            @for (o of $optEstacionMonitoreo(); track o.idEstacionMonitoreo) {
                 <mat-option [value]="o">{{ o.nombre }}</mat-option>
             }
         </mat-select>

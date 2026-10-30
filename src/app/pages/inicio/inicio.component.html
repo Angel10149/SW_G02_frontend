@@ -23,7 +23,7 @@
           <span class="card-title">Zonas de riesgo</span>
           <span class="card-desc">Sectores expuestos a inundaciónes, huaicos y deslizamientos.</span>
         </div>
-        <span class="card-count">{{ $counts()['zona-riesgo'] ?? '–' }}</span>
+        <span class="card-count">{{ $counts()['zonaRiesgo'] ?? '–' }}</span>
       </a>
       <a class="card g-Monitoreo" routerLink="/pages/tipo-riesgo">
         <mat-icon>tsunami</mat-icon>
@@ -31,7 +31,7 @@
           <span class="card-title">Tipos de riesgo</span>
           <span class="card-desc">Clasificación de amenazas: lluvias, inundación, huayco, sismo.</span>
         </div>
-        <span class="card-count">{{ $counts()['tipo-riesgo'] ?? '–' }}</span>
+        <span class="card-count">{{ $counts()['tipoRiesgo'] ?? '–' }}</span>
       </a>
       <a class="card g-Monitoreo" routerLink="/pages/estacion-monitoreo">
         <mat-icon>sensors</mat-icon>
@@ -39,7 +39,7 @@
           <span class="card-title">Estaciones de monitoreo</span>
           <span class="card-desc">Sensores y puntos de medición instalados por zona.</span>
         </div>
-        <span class="card-count">{{ $counts()['estacion-monitoreo'] ?? '–' }}</span>
+        <span class="card-count">{{ $counts()['estacionMonitoreo'] ?? '–' }}</span>
       </a>
       <a class="card g-Monitoreo" routerLink="/pages/lecturaMonitoreo">
         <mat-icon>monitoring</mat-icon>
@@ -47,7 +47,7 @@
           <span class="card-title">Lecturas de monitoreo</span>
           <span class="card-desc">Mediciones registradas y control de umbrales.</span>
         </div>
-        <span class="card-count">{{ $counts()['lectura-monitoreo'] ?? '–' }}</span>
+        <span class="card-count">{{ $counts()['lecturaMonitoreo'] ?? '–' }}</span>
       </a>
       }
       @case ('Respuesta') {
@@ -65,7 +65,7 @@
           <span class="card-title">Reportes de incidente</span>
           <span class="card-desc">Reportes enviados por ciudadanos desde el terreno.</span>
         </div>
-        <span class="card-count">{{ $counts()['reporte-incidente'] ?? '–' }}</span>
+        <span class="card-count">{{ $counts()['reporteIncidente'] ?? '–' }}</span>
       </a>
       <a class="card g-Respuesta" routerLink="/pages/puntoAyuda">
         <mat-icon>health_and_safety</mat-icon>
@@ -73,7 +73,7 @@
           <span class="card-title">Puntos de ayuda</span>
           <span class="card-desc">Albergues, centros de salud y puntos de evacuación.</span>
         </div>
-        <span class="card-count">{{ $counts()['punto-ayuda'] ?? '–' }}</span>
+        <span class="card-count">{{ $counts()['puntoAyuda'] ?? '–' }}</span>
       </a>
       <a class="card g-Respuesta" routerLink="/pages/recursoAyuda">
         <mat-icon>inventory_2</mat-icon>
@@ -81,7 +81,7 @@
           <span class="card-title">Recursos de ayuda</span>
           <span class="card-desc">Víveres, agua, medicinas y equipos por punto de ayuda.</span>
         </div>
-        <span class="card-count">{{ $counts()['recurso-ayuda'] ?? '–' }}</span>
+        <span class="card-count">{{ $counts()['recursoAyuda'] ?? '–' }}</span>
       </a>
       }
       @case ('Personas') {

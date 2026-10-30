@@ -39,8 +39,8 @@
 
     <mat-form-field>
         <mat-label>Rol <span class="req">*</span></mat-label>
-        <mat-select formControlName="rol" [compareWith]="cmp_rol">
-            @for (o of cat_rol; track o.idRol) {
+        <mat-select formControlName="rol" [compareWith]="cmpRol">
+            @for (o of catRol; track o.idRol) {
                 <mat-option [value]="o">{{ o.nombre }}</mat-option>
             }
         </mat-select>

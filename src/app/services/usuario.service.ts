@@ -13,11 +13,11 @@ export class UsuarioService {
   //constructor(private http: HttpClient) {}
   private readonly http = inject(HttpClient);
 
-  private readonly _usuarios = signal<Usuario[]>([]);
-  private readonly _message = signal<string>('');
+  private readonly usuarios = signal<Usuario[]>([]);
+  private readonly message = signal<string>('');
 
-  readonly $usuariosChange = this._usuarios.asReadonly();
-  readonly $messageChange = this._message.asReadonly();
+  readonly $usuariosChange = this.usuarios.asReadonly();
+  readonly $messageChange = this.message.asReadonly();
 
   findAll(){    
     return this.http.get<Usuario[]>(this.url);
@@ -40,11 +40,11 @@ export class UsuarioService {
   }
 
   ////set////
-  setusuarioChange(data: Usuario[]){
-    this._usuarios.set(data);
+  setUsuarioChange(data: Usuario[]){
+    this.usuarios.set(data);
   }
 
   setMessageChange(msg: string){
-    this._message.set(msg);
+    this.message.set(msg);
   }
 }

@@ -25,8 +25,8 @@
 
     <mat-form-field>
         <mat-label>Tipo de punto <span class="req">*</span></mat-label>
-        <mat-select formControlName="tipoPuntoAyuda" [compareWith]="cmp_tipoPuntoAyuda">
-            @for (o of cat_tipoPuntoAyuda; track o.idTipoPuntoAyuda) {
+        <mat-select formControlName="tipoPuntoAyuda" [compareWith]="cmpTipoPuntoAyuda">
+            @for (o of catTipoPuntoAyuda; track o.idTipoPuntoAyuda) {
                 <mat-option [value]="o">{{ o.nombre }}</mat-option>
             }
         </mat-select>
@@ -62,8 +62,8 @@
 
     <mat-form-field>
         <mat-label>Zona de riesgo <span class="req">*</span></mat-label>
-        <mat-select formControlName="zonaRiesgo" [compareWith]="cmp_zonaRiesgo">
-            @for (o of $opt_zonaRiesgo(); track o.idZona) {
+        <mat-select formControlName="zonaRiesgo" [compareWith]="cmpZonaRiesgo">
+            @for (o of $optZonaRiesgo(); track o.idZona) {
                 <mat-option [value]="o">{{ o.nombre }}</mat-option>
             }
         </mat-select>

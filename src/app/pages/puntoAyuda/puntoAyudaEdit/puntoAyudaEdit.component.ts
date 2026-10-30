@@ -42,15 +42,15 @@ export class PuntoAyudaEditComponent {
     zonaRiesgo: new FormControl<any>(null, [ Validators.required ]),
   }));
 
-  protected readonly cat_tipoPuntoAyuda: TipoPuntoAyuda[] = [
+  protected readonly catTipoPuntoAyuda: TipoPuntoAyuda[] = [
     { idTipoPuntoAyuda: 1, codigo: 'ALBERGUE_TEMPORAL', nombre: 'Albergue temporal', descripcion: 'Espacio habilitado para alojar temporalmente a personas afectadas o evacuadas.' },
     { idTipoPuntoAyuda: 2, codigo: 'CENTRO_SALUD', nombre: 'Centro de salud', descripcion: 'Establecimiento donde se brinda atención médica y primeros auxilios.' },
     { idTipoPuntoAyuda: 3, codigo: 'PUNTO_DISTRIBUCION', nombre: 'Punto de distribución', descripcion: 'Lugar donde se entregan víveres, agua, medicamentos y otros suministros.' },
     { idTipoPuntoAyuda: 4, codigo: 'PUNTO_EVACUACION', nombre: 'Punto de evacuación', descripcion: 'Lugar seguro donde se reúnen las personas evacuadas durante una emergencia.' },
   ];
-  protected readonly cmp_tipoPuntoAyuda = (a: any, b: any) => a && b ? a.idTipoPuntoAyuda === b.idTipoPuntoAyuda : a === b;
-  protected readonly $opt_zonaRiesgo = toSignal(this.svcZonaRiesgo.findAll(), { initialValue: [] as ZonaRiesgo[] });
-  protected readonly cmp_zonaRiesgo = (a: any, b: any) => a && b ? a.idZona === b.idZona : a === b;
+  protected readonly cmpTipoPuntoAyuda = (a: any, b: any) => a && b ? a.idTipoPuntoAyuda === b.idTipoPuntoAyuda : a === b;
+  protected readonly $optZonaRiesgo = toSignal(this.svcZonaRiesgo.findAll(), { initialValue: [] as ZonaRiesgo[] });
+  protected readonly cmpZonaRiesgo = (a: any, b: any) => a && b ? a.idZona === b.idZona : a === b;
 
   private readonly $params = toSignal(this.route.params, { initialValue: {} });
   protected $id = computed(() => this.$params()['id']);

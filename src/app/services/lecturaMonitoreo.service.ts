@@ -12,11 +12,11 @@ export class LecturaMonitoreoService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly _list = signal<LecturaMonitoreo[]>([]);
-  private readonly _message = signal<string>('');
+  private readonly list = signal<LecturaMonitoreo[]>([]);
+  private readonly message = signal<string>('');
 
-  readonly $listChange = this._list.asReadonly();
-  readonly $messageChange = this._message.asReadonly();
+  readonly $listChange = this.list.asReadonly();
+  readonly $messageChange = this.message.asReadonly();
 
   findAll(){
     return this.http.get<LecturaMonitoreo[]>(this.url);
@@ -39,10 +39,10 @@ export class LecturaMonitoreoService {
   }
 
   setListChange(data: LecturaMonitoreo[]){
-    this._list.set(data);
+    this.list.set(data);
   }
 
   setMessageChange(msg: string){
-    this._message.set(msg);
+    this.message.set(msg);
   }
 }

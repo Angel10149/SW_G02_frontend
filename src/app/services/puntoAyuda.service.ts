@@ -12,11 +12,11 @@ export class PuntoAyudaService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly _list = signal<PuntoAyuda[]>([]);
-  private readonly _message = signal<string>('');
+  private readonly list = signal<PuntoAyuda[]>([]);
+  private readonly message = signal<string>('');
 
-  readonly $listChange = this._list.asReadonly();
-  readonly $messageChange = this._message.asReadonly();
+  readonly $listChange = this.list.asReadonly();
+  readonly $messageChange = this.message.asReadonly();
 
   findAll(){
     return this.http.get<PuntoAyuda[]>(this.url);
@@ -39,10 +39,10 @@ export class PuntoAyudaService {
   }
 
   setListChange(data: PuntoAyuda[]){
-    this._list.set(data);
+    this.list.set(data);
   }
 
   setMessageChange(msg: string){
-    this._message.set(msg);
+    this.message.set(msg);
   }
 }

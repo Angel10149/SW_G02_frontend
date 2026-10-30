@@ -42,13 +42,13 @@ export class UsuarioEditComponent {
     enabled: new FormControl<boolean>(true),
   }));
 
-  protected readonly cat_rol: Rol[] = [
+  protected readonly catRol: Rol[] = [
     { idRol: 1, nombre: 'Administrador', descripcion: 'Gestiona usuarios, roles, permisos y la configuración general del sistema.' },
     { idRol: 2, nombre: 'Operador de Defensa Civil', descripcion: 'Revisa reportes, valida emergencias, gestiona alertas oficiales y coordina la atención de incidentes.' },
     { idRol: 3, nombre: 'Brigadista', descripcion: 'Atiende emergencias asignadas, registra acciones realizadas y actualiza el estado de las intervenciones.' },
     { idRol: 4, nombre: 'Ciudadano', descripcion: 'Registra reportes de riesgos o emergencias y consulta alertas e información preventiva.' },
   ];
-  protected readonly cmp_rol = (a: any, b: any) => a && b ? a.idRol === b.idRol : a === b;
+  protected readonly cmpRol = (a: any, b: any) => a && b ? a.idRol === b.idRol : a === b;
 
   private readonly $params = toSignal(this.route.params, { initialValue: {} });
   protected $id = computed(() => this.$params()['id']);
@@ -86,7 +86,7 @@ export class UsuarioEditComponent {
 
     operation$.pipe(
       switchMap(() => this.service.findAll()),
-      tap(data => this.service.setusuarioChange(data)),
+      tap(data => this.service.setUsuarioChange(data)),
       tap(() => this.service.setMessageChange(isEdit ? 'ACTUALIZADO' : 'CREADO'))
     )
     .subscribe({

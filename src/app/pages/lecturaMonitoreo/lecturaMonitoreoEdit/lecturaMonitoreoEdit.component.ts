@@ -44,8 +44,8 @@ export class LecturaMonitoreoEditComponent {
     exedeUmbral: new FormControl<boolean>(false),
   }));
 
-  protected readonly $opt_estacionMonitoreo = toSignal(this.svcEstacionMonitoreo.findAll(), { initialValue: [] as EstacionMonitoreo[] });
-  protected readonly cmp_estacionMonitoreo = (a: any, b: any) => a && b ? a.idEstacionMonitoreo === b.idEstacionMonitoreo : a === b;
+  protected readonly $optEstacionMonitoreo = toSignal(this.svcEstacionMonitoreo.findAll(), { initialValue: [] as EstacionMonitoreo[] });
+  protected readonly cmpEstacionMonitoreo = (a: any, b: any) => a && b ? a.idEstacionMonitoreo === b.idEstacionMonitoreo : a === b;
 
   private readonly $params = toSignal(this.route.params, { initialValue: {} });
   protected $id = computed(() => this.$params()['id']);

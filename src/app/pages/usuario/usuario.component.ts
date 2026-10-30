@@ -42,14 +42,14 @@ export class UsuarioComponent {
   //Enlaza con el signal del service para que cada vez que haya un cambio en los usuarios, se actualice la tabla
   protected $usuarios = this.usuariosService.$usuariosChange;
   // protected $patients = this.patientService.$listChange;
-  protected displayedColumns: string[] = ['idUsuario', 'userName', 'nombre', 'apellido', 'rol', 'apellido', 'enabled', 'acciones'];
+  protected displayedColumns: string[] = ['idUsuario', 'userName', 'nombre', 'apellido', 'rol', 'enabled', 'acciones'];
   //Esta escuchando los signals de pacientes, paginador y sort para actualizar la tabla cada vez que haya un cambio
   
    // Columnas con objeto anidado: se ordena por el campo que se muestra
   private readonly labels: Record<string, string> = {"rol":"nombre"};
 
   constructor() {
-    this.usuariosService.findAll().subscribe(data => this.usuariosService.setusuarioChange(data));
+    this.usuariosService.findAll().subscribe(data => this.usuariosService.setUsuarioChange(data));
 
     const ds = this.$dataSource();
     ds.filterPredicate = (row, filter) => JSON.stringify(row).toLowerCase().includes(filter);
@@ -95,7 +95,7 @@ export class UsuarioComponent {
       this.usuariosService.delete(idUsuario)
         .pipe(
           switchMap(() => this.usuariosService.findAll()),
-          tap(data => this.usuariosService.setusuarioChange(data)),
+          tap(data => this.usuariosService.setUsuarioChange(data)),
           tap(() => this.usuariosService.setMessageChange('DELETED'))
         )
         .subscribe();
