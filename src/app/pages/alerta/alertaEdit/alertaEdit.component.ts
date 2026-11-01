@@ -10,7 +10,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap, tap } from 'rxjs';
 import { AlertaService } from '../../../services/alerta.service';
-import { Alerta } from '../../../model/alerta';
+import { Alerta, Nivel } from '../../../model/alerta';
 import { ZonaRiesgo } from '../../../model/zonaRiesgo';
 import { ZonaRiesgoService } from '../../../services/zonaRiesgo.service';
 import { TipoRiesgo } from '../../../model/tipoRiesgo';
@@ -29,7 +29,7 @@ import { UsuarioService } from '../../../services/usuario.service';
     MatSlideToggleModule,
     RouterLink
   ],
-  selector: 'app-alerta-edit',
+  selector: 'app-alertaEdit',
   styleUrl: './alertaEdit.component.css',
   templateUrl: './alertaEdit.component.html',
 })
@@ -42,7 +42,7 @@ export class AlertaEditComponent {
   private readonly svcUsuario = inject(UsuarioService);
 
   protected $form = signal(new FormGroup({
-    idAlerta: new FormControl<number | null>(null, [ Validators.required, Validators.min(1) ]),
+    idAlerta: new FormControl<number | null>(null),
     zonaRiesgo: new FormControl<any>(null, [ Validators.required ]),
     tipoRiesgo: new FormControl<any>(null, [ Validators.required ]),
     usuario: new FormControl<any>(null, [ Validators.required ]),
@@ -52,13 +52,20 @@ export class AlertaEditComponent {
     enabled: new FormControl<boolean>(true),
   }));
 
-  protected readonly $opt_zonaRiesgo = toSignal(this.svcZonaRiesgo.findAll(), { initialValue: [] as ZonaRiesgo[] });
-  protected readonly cmp_zonaRiesgo = (a: any, b: any) => a && b ? a.idZona === b.idZona : a === b;
-  protected readonly $opt_tipoRiesgo = toSignal(this.svcTipoRiesgo.findAll(), { initialValue: [] as TipoRiesgo[] });
-  protected readonly cmp_tipoRiesgo = (a: any, b: any) => a && b ? a.id === b.id : a === b;
-  protected readonly $opt_usuario = toSignal(this.svcUsuario.findAll(), { initialValue: [] as Usuario[] });
-  protected readonly cmp_usuario = (a: any, b: any) => a && b ? a.idUsuario === b.idUsuario : a === b;
-  protected readonly cmp_nivel = (a: any, b: any) => a && b ? a.idNivel === b.idNivel : a === b;
+  protected readonly $optZonaRiesgo = toSignal(this.svcZonaRiesgo.findAll(), { initialValue: [] as ZonaRiesgo[] });
+  protected readonly cmpZonaRiesgo = (a: any, b: any) => a && b ? a.idZona === b.idZona : a === b;
+  protected readonly $optTipoRiesgo = toSignal(this.svcTipoRiesgo.findAll(), { initialValue: [] as TipoRiesgo[] });
+  protected readonly cmpTipoRiesgo = (a: any, b: any) => a && b ? a.id === b.id : a === b;
+  protected readonly $optUsuario = toSignal(this.svcUsuario.findAll(), { initialValue: [] as Usuario[] });
+  protected readonly cmpUsuario = (a: any, b: any) => a && b ? a.idUsuario === b.idUsuario : a === b;
+
+  protected readonly catNivel: Nivel[] = [
+    { idNivel: 1, codigo: 'Verde', nombre: 'Vigilancia', descripcion: 'Monitoreo preventivo; no se identifican condiciones de peligro inminente.' },
+    { idNivel: 2, codigo: 'Amarillo', nombre: 'Prealerta', descripcion: 'Hay condiciones que requieren atención y preparación de la población.' },
+    { idNivel: 3, codigo: 'Naranja', nombre: 'Alerta', descripcion: 'Existe riesgo alto; se deben activar medidas preventivas y coordinar recursos.' },
+    { idNivel: 4, codigo: 'Rojo', nombre: 'Emergencia', descripcion: 'Peligro inminente o evento en curso; se requiere respuesta inmediata.' },
+  ];
+  protected readonly cmpNivel = (a: any, b: any) => a && b ? a.idNivel === b.idNivel : a === b;
 
   private readonly $params = toSignal(this.route.params, { initialValue: {} });
   protected $id = computed(() => this.$params()['id']);
@@ -66,20 +73,12 @@ export class AlertaEditComponent {
   protected $f = computed(() => this.$form().controls);
 
   constructor() {
-    // Este ID no es autogenerado en el backend: se sugiere el siguiente disponible
-    if (!this.route.snapshot.params['id']) {
-      this.service.findAll().subscribe(list => {
-        const max = list.reduce((m, x) => Math.max(m, x.idAlerta ?? 0), 0);
-        this.$form().controls.idAlerta.setValue(max + 1);
-      });
-    }
     effect(() => {
       const id = this.$id();
       if (id) {
         this.service.findById(id).subscribe((data: any) => {
           if (data.fechaEmision) data.fechaEmision = String(data.fechaEmision).substring(0, 16);
           this.$form().patchValue(data);
-          this.$form().controls.idAlerta.disable();
         });
       }
     });

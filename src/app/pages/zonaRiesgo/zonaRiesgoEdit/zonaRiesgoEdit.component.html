@@ -38,13 +38,14 @@
     </mat-form-field>
 
     <mat-form-field>
-        <mat-label>ID del nivel de riesgo <span class="req">*</span></mat-label>
-        <input matInput type="number" min="1" formControlName="nivelRiesgoId">
-        @if (err('nivelRiesgoId', 'required')) {
+        <mat-label>Nivel de riesgo <span class="req">*</span></mat-label>
+        <mat-select formControlName="nivelRiesgo" [compareWith]="cmpNivelRiesgo">
+            @for (o of catNivelRiesgo; track o.idNivelRiesgo) {
+                <mat-option [value]="o">{{ o.nombre }}</mat-option>
+            }
+        </mat-select>
+        @if (err('nivelRiesgo', 'required')) {
             <small class="invalid">Campo obligatorio</small>
-        }
-        @if (err('nivelRiesgoId', 'min')) {
-            <small class="invalid">El ID debe ser mayor que 0</small>
         }
     </mat-form-field>
 

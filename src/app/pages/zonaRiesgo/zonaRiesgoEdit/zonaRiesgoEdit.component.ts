@@ -8,9 +8,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap, tap } from 'rxjs';
-import { ZonaRiesgo } from '../../../model/zonaRiesgo';
+import { NivelRiesgo, ZonaRiesgo } from '../../../model/zonaRiesgo';
 import { ZonaRiesgoService } from '../../../services/zonaRiesgo.service';
-
 
 @Component({
   imports: [
@@ -35,11 +34,19 @@ export class ZonaRiesgoEditComponent {
     idZona: new FormControl<number | null>(null),
     nombre: new FormControl<string>('', [ Validators.required, Validators.minLength(3), Validators.maxLength(120) ]),
     distrito: new FormControl<string>('', [ Validators.required, Validators.minLength(3), Validators.maxLength(100) ]),
-    nivelRiesgoId: new FormControl<number | null>(null, [ Validators.required, Validators.min(1) ]),
+    nivelRiesgo: new FormControl<any>(null, [ Validators.required ]),
     poblacionEstimada: new FormControl<number | null>(null, [ Validators.min(0) ]),
     latitud: new FormControl<number | null>(null, [ Validators.min(-90), Validators.max(90) ]),
     longitud: new FormControl<number | null>(null, [ Validators.min(-180), Validators.max(180) ]),
   }));
+
+  protected readonly catNivelRiesgo: NivelRiesgo[] = [
+    { idNivelRiesgo: 1, codigo: 'BAJO', nombre: 'Bajo', descripcion: 'Zona con baja susceptibilidad a inundaciones o movimientos en masa.' },
+    { idNivelRiesgo: 2, codigo: 'MEDIO', nombre: 'Medio', descripcion: 'Zona con susceptibilidad moderada ante lluvias intensas; requiere vigilancia preventiva.' },
+    { idNivelRiesgo: 3, codigo: 'ALTO', nombre: 'Alto', descripcion: 'Zona altamente expuesta a inundaciones, huaicos o desbordes de ríos durante El Niño Costero.' },
+    { idNivelRiesgo: 4, codigo: 'MUY_ALTO', nombre: 'Muy alto', descripcion: 'Zona crítica con peligro inminente de afectación severa a la población e infraestructura.' },
+  ];
+  protected readonly cmpNivelRiesgo = (a: any, b: any) => a && b ? a.idNivelRiesgo === b.idNivelRiesgo : a === b;
 
   private readonly $params = toSignal(this.route.params, { initialValue: {} });
   protected $id = computed(() => this.$params()['id'] ? Number(this.$params()['id']) : null);
@@ -50,11 +57,8 @@ export class ZonaRiesgoEditComponent {
     effect(() => {
       const id = this.$id();
       if (id) {
-        this.service.findById(id).subscribe(data => {
-          this.$form().patchValue({
-            ...data,
-            nivelRiesgoId: data.nivelRiesgo?.idNivelRiesgo ?? null,
-          });
+        this.service.findById(id).subscribe((data: any) => {
+          this.$form().patchValue(data);
         });
       }
     });
@@ -72,12 +76,7 @@ export class ZonaRiesgoEditComponent {
 
     if (form.invalid) return;
 
-    const body = form.getRawValue();
-    const { nivelRiesgoId, ...zonaData } = body;
-    const obj = {
-      ...zonaData,
-      nivelRiesgo: { idNivelRiesgo: Number(nivelRiesgoId) },
-    } as unknown as ZonaRiesgo;
+    const obj = form.getRawValue() as unknown as ZonaRiesgo;
 
     const operation$ = isEdit && id !== null ? this.service.update(id, obj) : this.service.save(obj);
 

@@ -1,5 +1,6 @@
 export class Rol {
   idRol: number;
+  codigo: string;
   nombre: string;
   descripcion: string;
 }

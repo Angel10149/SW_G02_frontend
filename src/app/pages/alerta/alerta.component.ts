@@ -42,10 +42,10 @@ export class AlertaComponent {
   // Enlaza con el signal del service: cada cambio en la lista actualiza la tabla
   protected $list = this.service.$listChange;
 
-  protected displayedColumns: string[] = ['idAlerta', 'zonaRiesgo', 'tipoRiesgo', 'niveles', 'descripcion', 'fechaEmision', 'enabled', 'actions'];
+  protected displayedColumns: string[] = ['idAlerta', 'zonaRiesgo', 'tipoRiesgo', 'nivel', 'descripcion', 'fechaEmision', 'enabled', 'actions'];
 
   // Columnas con objeto anidado: se ordena por el campo que se muestra
-  private readonly labels: Record<string, string> = {"zonaRiesgo":"nombre","tipoRiesgo":"nombre","usuario":"userName"};
+  private readonly labels: Record<string, string> = {"zonaRiesgo":"nombre","tipoRiesgo":"nombre","usuario":"userName","nivel":"nombre"};
 
   constructor() {
     this.service.findAll().subscribe(data => this.service.setListChange(data));

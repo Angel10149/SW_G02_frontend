@@ -34,15 +34,15 @@ export class RecursoAyudaEditComponent {
   private readonly svcPuntoAyuda = inject(PuntoAyudaService);
 
   protected $form = signal(new FormGroup({
-    idRecursoAyuda: new FormControl<number | null>(null, [ Validators.required, Validators.min(1) ]),
+    idRecursoAyuda: new FormControl<number | null>(null),
     puntoAyuda: new FormControl<any>(null, [ Validators.required ]),
     nombre: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(100) ]),
     cantidad: new FormControl<number | null>(null, [ Validators.required, Validators.min(0) ]),
     unidadMedida: new FormControl<string>('', [ Validators.required, Validators.maxLength(20) ]),
   }));
 
-  protected readonly $opt_puntoAyuda = toSignal(this.svcPuntoAyuda.findAll(), { initialValue: [] as PuntoAyuda[] });
-  protected readonly cmp_puntoAyuda = (a: any, b: any) => a && b ? a.idPuntoAyuda === b.idPuntoAyuda : a === b;
+  protected readonly $optPuntoAyuda = toSignal(this.svcPuntoAyuda.findAll(), { initialValue: [] as PuntoAyuda[] });
+  protected readonly cmpPuntoAyuda = (a: any, b: any) => a && b ? a.idPuntoAyuda === b.idPuntoAyuda : a === b;
 
   private readonly $params = toSignal(this.route.params, { initialValue: {} });
   protected $id = computed(() => this.$params()['id']);
@@ -50,20 +50,11 @@ export class RecursoAyudaEditComponent {
   protected $f = computed(() => this.$form().controls);
 
   constructor() {
-    // Este ID no es autogenerado en el backend: se sugiere el siguiente disponible
-    if (!this.route.snapshot.params['id']) {
-      this.service.findAll().subscribe(list => {
-        const max = list.reduce((m, x) => Math.max(m, x.idRecursoAyuda ?? 0), 0);
-        this.$form().controls.idRecursoAyuda.setValue(max + 1);
-      });
-    }
     effect(() => {
       const id = this.$id();
       if (id) {
         this.service.findById(id).subscribe((data: any) => {
-
           this.$form().patchValue(data);
-          this.$form().controls.idRecursoAyuda.disable();
         });
       }
     });
@@ -82,7 +73,6 @@ export class RecursoAyudaEditComponent {
     if (form.invalid) return;
 
     const body: any = form.getRawValue();
-
     const obj = body as RecursoAyuda;
 
     const operation$ = isEdit ? this.service.update(id, obj) : this.service.save(obj);
