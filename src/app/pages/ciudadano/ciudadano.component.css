@@ -1,0 +1,143 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.top {
+  background: linear-gradient(90deg, #24201e 0%, #6e2410 55%, #d9480f 100%);
+  color: #fff;
+}
+
+.top .mat-mdc-button {
+  color: #fff;
+}
+
+.brand-logo {
+  height: 30px;
+  margin: 0 8px 0 4px;
+}
+
+.brand {
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.brand-sub {
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, .45);
+  font-size: 13px;
+  opacity: .9;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.empty {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  color: #6b5d52;
+}
+
+.alerts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.alert-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  border-left: 6px solid #8a7766;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+}
+
+.alert-card header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.alert-card .nivel {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+}
+
+.alert-card .fecha {
+  color: #6b5d52;
+}
+
+.alert-card h3 {
+  margin: 8px 0 4px;
+  color: var(--ec-ash);
+  font-weight: 600;
+}
+
+.alert-card p {
+  margin: 0 0 8px;
+  color: #3d342e;
+  font-size: 14px;
+}
+
+.alert-card small {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: #6b5d52;
+}
+
+.alert-card small mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.nv-verde { border-left-color: #2e7d32; }
+.nv-verde .nivel { color: #2e7d32; }
+.nv-amarillo { border-left-color: #f9a825; }
+.nv-amarillo .nivel { color: #b07800; }
+.nv-naranja { border-left-color: #ef6c00; }
+.nv-naranja .nivel { color: #ef6c00; }
+.nv-rojo { border-left-color: #c62828; }
+.nv-rojo .nivel { color: #c62828; }
+
+.report-form {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px 24px;
+}
+
+.report-form .mat-mdc-form-field {
+  width: 100%;
+  font-size: 14px;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+
+.invalid {
+  color: #b3261e;
+}
+
+@media (max-width: 600px) {
+  .two { grid-template-columns: 1fr; }
+  .brand-sub { display: none; }
+}

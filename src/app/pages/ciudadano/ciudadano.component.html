@@ -1,0 +1,115 @@
+<mat-toolbar class="top">
+  <img src="logo.svg" class="brand-logo" alt="">
+  <span class="brand">EMERGENCIAPP</span>
+  <span class="brand-sub">El Niño Costero</span>
+  <span class="spacer"></span>
+  @if (auth.$isLogged()) {
+    <button mat-button routerLink="/pages/inicio">Ir al panel</button>
+  } @else {
+    <button mat-button routerLink="/login">
+      <mat-icon>login</mat-icon>
+      Iniciar sesión
+    </button>
+  }
+</mat-toolbar>
+
+<main class="wrap">
+
+  <section>
+    <div class="page-head">
+      <mat-icon class="page-icon">crisis_alert</mat-icon>
+      <div>
+        <h2>Alertas vigentes</h2>
+        <p>Información oficial para tu seguridad y la de tu familia.</p>
+      </div>
+    </div>
+
+    @if ($alertas().length === 0) {
+      <div class="empty">No hay alertas vigentes por ahora.</div>
+    }
+
+    <div class="alerts">
+      @for (a of $alertas(); track a.idAlerta) {
+        <article [class]="'alert-card ' + nivelClass(a)">
+          <header>
+            <span class="nivel">{{ a.nivel?.codigo }} · {{ a.nivel?.nombre }}</span>
+            <span class="fecha">{{ a.fechaEmision | date:'dd/MM/yyyy HH:mm' }}</span>
+          </header>
+          <h3>{{ a.tipoRiesgo?.nombre }} en {{ a.zonaRiesgo?.nombre }}</h3>
+          <p>{{ a.descripcion }}</p>
+          @if (a.zonaRiesgo?.distrito) {
+            <small><mat-icon>place</mat-icon> {{ a.zonaRiesgo.distrito }}</small>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  <section>
+    <div class="page-head">
+      <mat-icon class="page-icon">report</mat-icon>
+      <div>
+        <h2>Reportar un incidente</h2>
+        <p>Cuéntanos qué está pasando en tu zona y lo atenderemos.</p>
+      </div>
+    </div>
+
+    <form [formGroup]="form" (submit)="enviar()" class="report-form">
+
+      <mat-form-field>
+        <mat-label>Zona <span class="req">*</span></mat-label>
+        <mat-select formControlName="zona" [compareWith]="cmp_zona">
+          @for (o of $opt_zona(); track o.idZona) {
+            <mat-option [value]="o">{{ o.nombre }}</mat-option>
+          }
+        </mat-select>
+        @if (err('zona', 'required')) {
+          <small class="invalid">Campo obligatorio</small>
+        }
+      </mat-form-field>
+
+      <div class="two">
+        <mat-form-field>
+          <mat-label>Nombre <span class="req">*</span></mat-label>
+          <input matInput formControlName="nombreCiudadano">
+          @if (err('nombreCiudadano', 'required')) { <small class="invalid">Campo obligatorio</small> }
+          @if (err('nombreCiudadano', 'minlength')) { <small class="invalid">Mínimo 2 caracteres</small> }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Apellido <span class="req">*</span></mat-label>
+          <input matInput formControlName="apellidoCiudadano">
+          @if (err('apellidoCiudadano', 'required')) { <small class="invalid">Campo obligatorio</small> }
+          @if (err('apellidoCiudadano', 'minlength')) { <small class="invalid">Mínimo 2 caracteres</small> }
+        </mat-form-field>
+      </div>
+
+      <div class="two">
+        <mat-form-field>
+          <mat-label>Documento</mat-label>
+          <input matInput formControlName="documentoCiudadano">
+          @if (err('documentoCiudadano', 'pattern')) { <small class="invalid">Solo letras y números</small> }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Teléfono</mat-label>
+          <input matInput formControlName="telefonoCiudadano">
+          @if (err('telefonoCiudadano', 'pattern')) { <small class="invalid">Solo números, espacios o +</small> }
+        </mat-form-field>
+      </div>
+
+      <mat-form-field>
+        <mat-label>¿Qué está ocurriendo? <span class="req">*</span></mat-label>
+        <textarea matInput rows="4" formControlName="descripcion"></textarea>
+        @if (err('descripcion', 'required')) { <small class="invalid">Campo obligatorio</small> }
+        @if (err('descripcion', 'minlength')) { <small class="invalid">Mínimo 5 caracteres</small> }
+        @if (err('descripcion', 'maxlength')) { <small class="invalid">Máximo 500 caracteres</small> }
+      </mat-form-field>
+
+      <button mat-flat-button type="submit">
+        <span>Enviar reporte</span>
+        <mat-icon>send</mat-icon>
+      </button>
+    </form>
+  </section>
+</main>
