@@ -1,0 +1,35 @@
+<div class="login-page">
+  <form class="login-card" [formGroup]="$form()" (submit)="operate()">
+
+    <img src="logo.svg" class="login-logo" alt="">
+    <h2>EMERGENCIAPP</h2>
+    <p class="login-sub">Gestión de emergencias · El Niño Costero</p>
+
+    <mat-form-field>
+      <mat-label>Usuario</mat-label>
+      <input matInput formControlName="userName" autocomplete="username">
+      <mat-icon matSuffix>person</mat-icon>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Contraseña</mat-label>
+      <input matInput [type]="$ocultar() ? 'password' : 'text'" formControlName="password" autocomplete="current-password">
+      <button mat-icon-button matSuffix type="button" (click)="$ocultar.set(!$ocultar())" aria-label="Mostrar u ocultar contraseña">
+        <mat-icon>{{ $ocultar() ? 'visibility' : 'visibility_off' }}</mat-icon>
+      </button>
+    </mat-form-field>
+
+    @if ($error()) {
+      <p class="login-error">{{ $error() }}</p>
+    }
+
+    <button mat-flat-button type="submit" class="login-btn" [disabled]="$form().invalid || $cargando()">
+      {{ $cargando() ? 'Ingresando...' : 'Ingresar' }}
+    </button>
+
+    <a class="login-link" routerLink="/ciudadano">
+      <mat-icon>campaign</mat-icon>
+      Soy ciudadano: ver alertas y reportar un incidente
+    </a>
+  </form>
+</div>
