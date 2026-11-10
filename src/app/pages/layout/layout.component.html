@@ -23,11 +23,11 @@
         </button>
 
         <mat-menu #menu="matMenu">
-            <button mat-menu-item>
+            <button mat-menu-item disabled>
                 <mat-icon>account_box</mat-icon>
-                <span>Mi cuenta</span>
+                <span>{{ auth.$session()?.nombre }} ({{ auth.$session()?.rol }})</span>
             </button>
-            <button mat-menu-item (click)="sidenav.opened = false">
+            <button mat-menu-item (click)="sidenav.opened = false; logout()">
                 <mat-icon>exit_to_app</mat-icon>
                 <span>Cerrar sesión</span>
             </button>
@@ -101,11 +101,13 @@
                 <mat-icon>volunteer_activism</mat-icon>
                 <span>Voluntarios</span>
             </button>
-            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/usuario">
-                <mat-icon>manage_accounts</mat-icon>
-                <span>Usuarios</span>
-            </button>
+            @if (auth.hasRole('ADMINISTRADOR')) {
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/usuario">
+                    <mat-icon>manage_accounts</mat-icon>
+                    <span>Usuarios</span>
+                </button>
+            }
             <mat-divider></mat-divider>
         </mat-sidenav>
 
