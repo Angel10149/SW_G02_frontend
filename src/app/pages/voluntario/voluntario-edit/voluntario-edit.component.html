@@ -43,14 +43,8 @@
         @if (err('documento', 'required')) {
             <small class="invalid">Campo obligatorio</small>
         }
-        @if (err('documento', 'minlength')) {
-            <small class="invalid">Mínimo 8 caracteres</small>
-        }
-        @if (err('documento', 'maxlength')) {
-            <small class="invalid">Máximo 20 caracteres</small>
-        }
         @if (err('documento', 'pattern')) {
-            <small class="invalid">Solo letras y números</small>
+            <small class="invalid">DNI de 8 dígitos o carné de extranjería de 9 a 12 caracteres</small>
         }
     </mat-form-field>
 
@@ -61,7 +55,7 @@
             <small class="invalid">Máximo 20 caracteres</small>
         }
         @if (err('telefono', 'pattern')) {
-            <small class="invalid">Solo números, espacios o +</small>
+            <small class="invalid">Solo números, espacios, +, - o paréntesis</small>
         }
     </mat-form-field>
 

@@ -1,17 +1,21 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { switchMap, tap } from 'rxjs';
+import { catchError, of, switchMap, tap } from 'rxjs';
 import { Brigada } from '../../../model/brigada';
 import { BrigadaService } from '../../../services/brigada.service';
 import { ZonaRiesgo } from '../../../model/zonaRiesgo';
 import { ZonaRiesgoService } from '../../../services/zonaRiesgo.service';
+
+// Rechaza textos que solo tienen espacios (p. ej. "   ")
+const noBlank: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
+  typeof c.value === 'string' && c.value.length > 0 && c.value.trim().length === 0 ? { required: true } : null;
 
 @Component({
   imports: [
@@ -35,12 +39,13 @@ export class BrigadaEditComponent {
 
   protected $form = signal(new FormGroup({
     id: new FormControl<number | null>(null),
-    nombre: new FormControl<string>('', [ Validators.required, Validators.minLength(3), Validators.maxLength(100) ]),
-    tipo: new FormControl<string>('', [ Validators.required, Validators.minLength(3), Validators.maxLength(20) ]),
+    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(3), Validators.maxLength(100) ]),
+    tipo: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(50) ]),
     zona: new FormControl<any>(null, [ Validators.required ]),
   }));
 
-  protected readonly $opt_zona = toSignal(this.svcZonaRiesgo.findAll(), { initialValue: [] as ZonaRiesgo[] });
+  // Si la lista de zonas no carga (backend apagado o sesión vencida) queda vacía y el formulario sigue funcionando
+  protected readonly $opt_zona = toSignal(this.svcZonaRiesgo.findAll().pipe(catchError(() => of([] as ZonaRiesgo[]))), { initialValue: [] as ZonaRiesgo[] });
   protected readonly cmp_zona = (a: any, b: any) => a && b ? a.idZona === b.idZona : a === b;
 
   private readonly $params = toSignal(this.route.params, { initialValue: {} });
@@ -85,7 +90,8 @@ export class BrigadaEditComponent {
     )
     .subscribe({
       next: () => this.router.navigate(['/pages/brigada']),
-      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+      // Muestra el mensaje que envía el backend (p. ej. zona inexistente); si no hay, el genérico
+      error: (err) => this.service.setMessageChange(err?.error?.message ?? err?.error?.detail ?? 'No se pudo guardar. Revise los datos e intente de nuevo')
     });
   }
 }

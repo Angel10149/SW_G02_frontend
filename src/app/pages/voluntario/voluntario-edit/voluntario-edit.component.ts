@@ -1,17 +1,21 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { switchMap, tap } from 'rxjs';
+import { catchError, of, switchMap, tap } from 'rxjs';
 import { Voluntario } from '../../../model/voluntario';
 import { VoluntarioService } from '../../../services/voluntario.service';
 import { Brigada } from '../../../model/brigada';
 import { BrigadaService } from '../../../services/brigada.service';
+
+// Rechaza textos que solo tienen espacios (p. ej. "   ")
+const noBlank: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
+  typeof c.value === 'string' && c.value.length > 0 && c.value.trim().length === 0 ? { required: true } : null;
 
 @Component({
   imports: [
@@ -35,14 +39,17 @@ export class VoluntarioEditComponent {
 
   protected $form = signal(new FormGroup({
     id: new FormControl<number | null>(null),
-    nombre: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(80) ]),
-    apellido: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(80) ]),
-    documento: new FormControl<string>('', [ Validators.required, Validators.minLength(8), Validators.maxLength(20), Validators.pattern('^[0-9A-Za-z]+$') ]),
-    telefono: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern('^[0-9+ ]+$') ]),
+    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80) ]),
+    apellido: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80) ]),
+    // DNI (8 dígitos) o carné de extranjería (9 a 12 letras/números); misma regla que el backend
+    documento: new FormControl<string>('', [ Validators.required, Validators.pattern('^([0-9]{8}|[A-Za-z0-9]{9,12})$') ]),
+    // Números, espacios, +, - y paréntesis; misma regla que el backend
+    telefono: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern('^[0-9+()\\-\\s]*$') ]),
     brigada: new FormControl<any>(null, [ Validators.required ]),
   }));
 
-  protected readonly $opt_brigada = toSignal(this.svcBrigada.findAll(), { initialValue: [] as Brigada[] });
+  // Si la lista de brigadas no carga (backend apagado o sesión vencida) queda vacía y el formulario sigue funcionando
+  protected readonly $opt_brigada = toSignal(this.svcBrigada.findAll().pipe(catchError(() => of([] as Brigada[]))), { initialValue: [] as Brigada[] });
   protected readonly cmp_brigada = (a: any, b: any) => a && b ? a.id === b.id : a === b;
 
   private readonly $params = toSignal(this.route.params, { initialValue: {} });
@@ -87,7 +94,8 @@ export class VoluntarioEditComponent {
     )
     .subscribe({
       next: () => this.router.navigate(['/pages/voluntario']),
-      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+      // Muestra el mensaje que envía el backend (p. ej. documento duplicado); si no hay, el genérico
+      error: (err) => this.service.setMessageChange(err?.error?.message ?? err?.error?.detail ?? 'No se pudo guardar. Revise los datos e intente de nuevo')
     });
   }
 }
