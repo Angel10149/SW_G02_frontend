@@ -1,0 +1,19 @@
+.auditoria-table {
+  padding-bottom: 12px;
+}
+
+.accion-CREAR,
+.accion-POSTULAR {
+  background: #d7ecd9;
+  color: #1b5e20;
+}
+
+.accion-ACTUALIZAR {
+  background: #cfe8f1;
+  color: #0b5568;
+}
+
+.accion-ELIMINAR {
+  background: #fadbd8;
+  color: #922b21;
+}

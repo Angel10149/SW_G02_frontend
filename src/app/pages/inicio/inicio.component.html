@@ -11,6 +11,81 @@
   </svg>
 </section>
 
+<section class="dashboard-section">
+  <div class="dashboard-header">
+    <h3 class="group-title" style="margin: 0;">Indicadores clave (KPIs)</h3>
+    <div class="export-actions no-print">
+      <button mat-stroked-button type="button" (click)="exportarCSV()" aria-label="Exportar reportes a Excel CSV">
+        <mat-icon>table_view</mat-icon>
+        <span>Exportar Excel (CSV)</span>
+      </button>
+      <button mat-flat-button type="button" (click)="exportarPDF()" aria-label="Exportar reporte en formato PDF">
+        <mat-icon>picture_as_pdf</mat-icon>
+        <span>Exportar PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <a class="kpi-card kpi-danger" routerLink="/pages/alerta">
+      <mat-icon>crisis_alert</mat-icon>
+      <div>
+        <span class="kpi-value">{{ $alertasVigentes() }}</span>
+        <span class="kpi-label">Alertas vigentes</span>
+      </div>
+    </a>
+    <a class="kpi-card kpi-warn" routerLink="/pages/reporteIncidente">
+      <mat-icon>report_problem</mat-icon>
+      <div>
+        <span class="kpi-value">{{ $reportesPendientes() }}</span>
+        <span class="kpi-label">Reportes pendientes</span>
+      </div>
+    </a>
+    <a class="kpi-card kpi-info" routerLink="/pages/lecturaMonitoreo">
+      <mat-icon>warning_amber</mat-icon>
+      <div>
+        <span class="kpi-value">{{ $lecturasSobreUmbral() }}</span>
+        <span class="kpi-label">Lecturas sobre umbral</span>
+      </div>
+    </a>
+    <a class="kpi-card kpi-ok" routerLink="/pages/voluntario">
+      <mat-icon>volunteer_activism</mat-icon>
+      <div>
+        <span class="kpi-value">{{ $voluntariosDisponibles() }}</span>
+        <span class="kpi-label">Voluntarios ({{ $voluntariosSinBrigada() }} sin asignar)</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card" role="region" aria-label="Gráfico de reportes de incidente por estado">
+      <h4>Reportes de incidente por estado</h4>
+      @for (item of $chartReportes(); track item.label) {
+        <div class="bar-row">
+          <span class="bar-label">{{ item.label }}</span>
+          <div class="bar-track">
+            <div class="bar-fill" [style.width.%]="item.percent" [style.background]="item.color"></div>
+          </div>
+          <span class="bar-count">{{ item.count }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="chart-card" role="region" aria-label="Gráfico de alertas vigentes por nivel">
+      <h4>Alertas vigentes por nivel</h4>
+      @for (item of $chartAlertas(); track item.label) {
+        <div class="bar-row">
+          <span class="bar-label">{{ item.label }}</span>
+          <div class="bar-track">
+            <div class="bar-fill" [style.width.%]="item.percent" [style.background]="item.color"></div>
+          </div>
+          <span class="bar-count">{{ item.count }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
 @for (g of groups; track g) {
   <h3 class="group-title">{{ g }}</h3>
   <div class="cards">

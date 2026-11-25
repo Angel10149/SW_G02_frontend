@@ -60,16 +60,46 @@
     </mat-form-field>
 
     <mat-form-field>
-        <mat-label>Brigada <span class="req">*</span></mat-label>
+        <mat-label>Especialidad <span class="req">*</span></mat-label>
+        <mat-select formControlName="especialidad">
+            @for (esp of especialidades; track esp) {
+                <mat-option [value]="esp">{{ esp }}</mat-option>
+            }
+        </mat-select>
+        @if (err('especialidad', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Ubicación (distrito / sector) <span class="req">*</span></mat-label>
+        <input matInput formControlName="ubicacion" placeholder="Ej. Cajamarca - Sector San Sebastián">
+        @if (err('ubicacion', 'required')) {
+            <small class="invalid">Campo obligatorio</small>
+        }
+        @if (err('ubicacion', 'maxlength')) {
+            <small class="invalid">Máximo 120 caracteres</small>
+        }
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Brigada (opcional)</mat-label>
         <mat-select formControlName="brigada" [compareWith]="cmp_brigada">
+            <mat-option [value]="null">Sin brigada asignada</mat-option>
             @for (o of $opt_brigada(); track o.id) {
                 <mat-option [value]="o">{{ o.nombre }}</mat-option>
             }
         </mat-select>
-        @if (err('brigada', 'required')) {
-            <small class="invalid">Campo obligatorio</small>
-        }
     </mat-form-field>
+
+    <div style="margin-bottom: 12px;">
+        <mat-checkbox formControlName="mayorEdad">
+            Mayor de edad (+18 años) <span class="req">*</span>
+        </mat-checkbox>
+        @if (err('mayorEdad', 'required')) {
+            <div><small class="invalid">El voluntario debe ser mayor de edad</small></div>
+        }
+    </div>
 
     <div class="actions">
         <button mat-flat-button type="submit" [disabled]="frm.invalid">

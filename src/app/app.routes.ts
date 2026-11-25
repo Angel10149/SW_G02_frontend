@@ -3,6 +3,7 @@ import { authGuard } from './guards/auth.guard';
 import { ROLES_PANEL } from './model/auth';
 import { AlertaComponent } from './pages/alerta/alerta.component';
 import { AlertaEditComponent } from './pages/alerta/alertaEdit/alertaEdit.component';
+import { AuditoriaComponent } from './pages/auditoria/auditoria.component';
 import { BrigadaComponent } from './pages/brigada/brigada.component';
 import { BrigadaEditComponent } from './pages/brigada/brigada-edit/brigada-edit.component';
 import { CiudadanoComponent } from './pages/ciudadano/ciudadano.component';
@@ -136,6 +137,12 @@ export const routes: Routes = [
           { path: 'new', component: UsuarioEditComponent },
           { path: 'edit/:id', component: UsuarioEditComponent },
         ],
+      },
+      {
+        path: 'auditoria',
+        component: AuditoriaComponent,
+        canActivate: [authGuard],
+        data: { roles: ['ADMINISTRADOR'] },
       },
       {
         path: '',

@@ -66,6 +66,19 @@
     -webkit-tap-highlight-color: rgba(255, 255, 255, 1) !important;
 }
 
+.notif-header {
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+.notif-alert-icon {
+    color: #c62828 !important;
+}
+
+.notif-report-icon {
+    color: #ef6c00 !important;
+}
+
 @media (max-width: 600px) {
     .brand-sub { display: none; }
     .content { padding: 12px; }

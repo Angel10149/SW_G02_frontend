@@ -40,7 +40,7 @@ export class VoluntarioComponent {
   // Enlaza con el signal del service: cada cambio en la lista actualiza la tabla
   protected $list = this.service.$listChange;
 
-  protected displayedColumns: string[] = ['id', 'nombre', 'apellido', 'documento', 'telefono', 'brigada', 'actions'];
+  protected displayedColumns: string[] = ['id', 'nombre', 'apellido', 'documento', 'telefono', 'especialidad', 'ubicacion', 'mayorEdad', 'brigada', 'actions'];
 
   // Columnas con objeto anidado: se ordena por el campo que se muestra
   private readonly labels: Record<string, string> = {"brigada":"nombre"};

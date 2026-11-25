@@ -1,6 +1,7 @@
 <div class="example-container">
-    <mat-toolbar class="example-toolbar">
-        <button mat-icon-button (click)="sidenav.toggle()">
+    <mat-toolbar class="example-toolbar no-print">
+        <button mat-icon-button (click)="sidenav.toggle()"
+            [attr.aria-label]="sidenav.opened ? 'Cerrar menú lateral' : 'Abrir menú lateral'">
             @if (!sidenav.opened) {
                 <mat-icon>menu</mat-icon>
             }@else {
@@ -8,17 +9,56 @@
             }
         </button>
 
-        <img src="logo.svg" class="brand-logo" alt="">
+        <img src="logo.svg" class="brand-logo" alt="Logo EmergenciApp">
         <span class="brand">EMERGENCIAPP</span>
         <span class="brand-sub">El Niño Costero</span>
 
         <span class="example-spacer"></span>
 
-        <button mat-icon-button routerLink="/pages/inicio" aria-label="Inicio">
+        <button mat-icon-button (click)="toggleTheme()"
+            [attr.aria-label]="$darkMode() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'">
+            <mat-icon>{{ $darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+
+        <button mat-icon-button [matMenuTriggerFor]="notifMenu" (click)="cargarNotificaciones()"
+            aria-label="Notificaciones de alertas y reportes pendientes">
+            <mat-icon
+                [matBadge]="$totalNotificaciones() > 0 ? $totalNotificaciones() : null"
+                matBadgeColor="warn"
+                matBadgeSize="small"
+                aria-hidden="false">notifications</mat-icon>
+        </button>
+
+        <mat-menu #notifMenu="matMenu" class="notif-menu">
+            <div class="notif-header">
+                <strong>Notificaciones ({{ $totalNotificaciones() }})</strong>
+            </div>
+            <mat-divider></mat-divider>
+            @if ($totalNotificaciones() === 0) {
+                <button mat-menu-item disabled>
+                    <mat-icon>check_circle</mat-icon>
+                    <span>Sin alertas ni reportes pendientes</span>
+                </button>
+            }
+            @for (a of $alertasVigentes().slice(0, 5); track a.idAlerta) {
+                <button mat-menu-item routerLink="/pages/alerta">
+                    <mat-icon class="notif-alert-icon">crisis_alert</mat-icon>
+                    <span>Alerta {{ a.nivel?.nombre }}: {{ a.zonaRiesgo?.nombre }}</span>
+                </button>
+            }
+            @for (r of $reportesPendientes().slice(0, 5); track r.id) {
+                <button mat-menu-item routerLink="/pages/reporteIncidente">
+                    <mat-icon class="notif-report-icon">report_problem</mat-icon>
+                    <span>Reporte pendiente: {{ r.zona?.nombre || r.nombreCiudadano }}</span>
+                </button>
+            }
+        </mat-menu>
+
+        <button mat-icon-button routerLink="/pages/inicio" aria-label="Ir al panel de inicio">
             <mat-icon>home</mat-icon>
         </button>
 
-        <button mat-icon-button [matMenuTriggerFor]="menu">
+        <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Opciones de usuario">
             <mat-icon>more_vert</mat-icon>
         </button>
 
@@ -106,6 +146,11 @@
                     routerLink="/pages/usuario">
                     <mat-icon>manage_accounts</mat-icon>
                     <span>Usuarios</span>
+                </button>
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/auditoria">
+                    <mat-icon>history</mat-icon>
+                    <span>Auditoría</span>
                 </button>
             }
             <mat-divider></mat-divider>

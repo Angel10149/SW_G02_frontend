@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -23,6 +24,7 @@ const noBlank: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    MatCheckboxModule,
     MatIconModule,
     MatSelectModule,
     RouterLink
@@ -37,6 +39,14 @@ export class VoluntarioEditComponent {
   private readonly service = inject(VoluntarioService);
   private readonly svcBrigada = inject(BrigadaService);
 
+  protected readonly especialidades = [
+    'Salud/Medicina',
+    'Primeros auxilios',
+    'Rescate',
+    'Logística',
+    'Apoyo general',
+  ];
+
   protected $form = signal(new FormGroup({
     id: new FormControl<number | null>(null),
     nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80) ]),
@@ -45,7 +55,10 @@ export class VoluntarioEditComponent {
     documento: new FormControl<string>('', [ Validators.required, Validators.pattern('^([0-9]{8}|[A-Za-z0-9]{9,12})$') ]),
     // Números, espacios, +, - y paréntesis; misma regla que el backend
     telefono: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern('^[0-9+()\\-\\s]*$') ]),
-    brigada: new FormControl<any>(null, [ Validators.required ]),
+    especialidad: new FormControl<string>('', [ Validators.required, noBlank, Validators.maxLength(80) ]),
+    ubicacion: new FormControl<string>('', [ Validators.required, noBlank, Validators.maxLength(120) ]),
+    mayorEdad: new FormControl<boolean>(false, [ Validators.requiredTrue ]),
+    brigada: new FormControl<any>(null),
   }));
 
   // Si la lista de brigadas no carga (backend apagado o sesión vencida) queda vacía y el formulario sigue funcionando

@@ -1,0 +1,62 @@
+<div class="page-head">
+  <mat-icon class="page-icon">history</mat-icon>
+  <div>
+    <h2>Auditoría del sistema</h2>
+    <p>Historial de operaciones sobre datos críticos (solo Administrador).</p>
+  </div>
+</div>
+
+<mat-form-field>
+  <mat-label>Filtrar por usuario, acción, entidad o detalle</mat-label>
+  <input matInput (keyup)="applyFilter($event)" placeholder="Ej. CREAR, Alerta, admin" #input>
+</mat-form-field>
+
+<div class="mat-elevation-z8 table-card auditoria-table">
+  <div class="table-scroll">
+    <table mat-table [dataSource]="$dataSource()" matSort>
+
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> ID </th>
+        <td mat-cell *matCellDef="let row"> {{row.id}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> FECHA Y HORA </th>
+        <td mat-cell *matCellDef="let row"> {{row.fecha | date:'dd/MM/yyyy HH:mm:ss'}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="usuario">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> USUARIO </th>
+        <td mat-cell *matCellDef="let row"> <strong>{{row.usuario}}</strong> </td>
+      </ng-container>
+
+      <ng-container matColumnDef="accion">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> ACCIÓN </th>
+        <td mat-cell *matCellDef="let row">
+          <span [class]="'badge accion-' + row.accion">{{row.accion}}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="entidad">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> ENTIDAD </th>
+        <td mat-cell *matCellDef="let row"> <span class="chip">{{row.entidad}}</span> </td>
+      </ng-container>
+
+      <ng-container matColumnDef="detalle">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> DETALLE </th>
+        <td mat-cell *matCellDef="let row"> {{row.detalle}} </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+          Sin registros de auditoría{{ input.value ? ' para "' + input.value + '"' : '' }}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" aria-label="Seleccionar página de auditoría"></mat-paginator>
+</div>

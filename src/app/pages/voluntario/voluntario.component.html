@@ -42,9 +42,24 @@
       <td mat-cell *matCellDef="let row"> {{row.telefono}} </td>
     </ng-container>
 
+    <ng-container matColumnDef="especialidad">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> ESPECIALIDAD </th>
+      <td mat-cell *matCellDef="let row"> {{row.especialidad || '-'}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="ubicacion">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> UBICACIÓN </th>
+      <td mat-cell *matCellDef="let row"> {{row.ubicacion || '-'}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="mayorEdad">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> +18 </th>
+      <td mat-cell *matCellDef="let row"> {{row.mayorEdad ? 'Sí' : 'No'}} </td>
+    </ng-container>
+
     <ng-container matColumnDef="brigada">
       <th mat-header-cell *matHeaderCellDef mat-sort-header> BRIGADA </th>
-      <td mat-cell *matCellDef="let row"> {{row.brigada?.nombre}} </td>
+      <td mat-cell *matCellDef="let row"> {{row.brigada?.nombre || 'Sin brigada asignada'}} </td>
     </ng-container>
 
     <ng-container matColumnDef="actions">

@@ -58,24 +58,18 @@
     </mat-form-field>
 
     <mat-form-field>
-        <mat-label>Latitud</mat-label>
-        <input matInput type="number" step="any" formControlName="latitud">
-        @if (err('latitud', 'min')) {
-            <small class="invalid">El valor mínimo es -90</small>
-        }
-        @if (err('latitud', 'max')) {
-            <small class="invalid">El valor máximo es 90</small>
+        <mat-label>Latitud (-90 a 90)</mat-label>
+        <input matInput type="number" step="any" min="-90" max="90" placeholder="Ej. -7.1617" formControlName="latitud">
+        @if (err('latitud', 'min') || err('latitud', 'max')) {
+            <small class="invalid">La latitud debe estar entre -90 y 90</small>
         }
     </mat-form-field>
 
     <mat-form-field>
-        <mat-label>Longitud</mat-label>
-        <input matInput type="number" step="any" formControlName="longitud">
-        @if (err('longitud', 'min')) {
-            <small class="invalid">El valor mínimo es -180</small>
-        }
-        @if (err('longitud', 'max')) {
-            <small class="invalid">El valor máximo es 180</small>
+        <mat-label>Longitud (-180 a 180)</mat-label>
+        <input matInput type="number" step="any" min="-180" max="180" placeholder="Ej. -78.5128" formControlName="longitud">
+        @if (err('longitud', 'min') || err('longitud', 'max')) {
+            <small class="invalid">La longitud debe estar entre -180 y 180</small>
         }
     </mat-form-field>
 
