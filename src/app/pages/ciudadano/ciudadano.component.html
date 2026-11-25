@@ -47,6 +47,39 @@
 
   <section>
     <div class="page-head">
+      <mat-icon class="page-icon">night_shelter</mat-icon>
+      <div>
+        <h2>Puntos de ayuda y albergues</h2>
+        <p>Albergues, centros de acopio y puntos de evacuación disponibles.</p>
+      </div>
+    </div>
+
+    @if ($puntosAyuda().length === 0) {
+      <div class="empty">No hay puntos de ayuda registrados por ahora.</div>
+    }
+
+    <div class="alerts">
+      @for (p of $puntosAyuda(); track p.idPuntoAyuda) {
+        <article class="alert-card help-card">
+          <header>
+            <span class="nivel">{{ p.tipoPuntoAyuda?.nombre || 'Punto de ayuda' }}</span>
+            <span class="fecha">Capacidad: {{ p.capacidad }}</span>
+          </header>
+          <h3>{{ p.nombre }}</h3>
+          <p>{{ p.direccion }}</p>
+          @if (p.zonaRiesgo?.nombre) {
+            <small>
+              <mat-icon>place</mat-icon>
+              {{ p.zonaRiesgo.nombre }}@if (p.zonaRiesgo.distrito) { · {{ p.zonaRiesgo.distrito }} }
+            </small>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  <section>
+    <div class="page-head">
       <mat-icon class="page-icon">report</mat-icon>
       <div>
         <h2>Reportar un incidente</h2>
@@ -110,6 +143,92 @@
         <span>Enviar reporte</span>
         <mat-icon>send</mat-icon>
       </button>
+
+      <p class="privacy-note">
+        <mat-icon>verified_user</mat-icon>
+        Los datos personales proporcionados se tratan exclusivamente para la atención de emergencias conforme a la Ley N.° 29733 (Ley de Protección de Datos Personales).
+      </p>
+    </form>
+  </section>
+
+  <section>
+    <div class="page-head">
+      <mat-icon class="page-icon">volunteer_activism</mat-icon>
+      <div>
+        <h2>Postular como voluntario</h2>
+        <p>Súmate a las brigadas de apoyo comunitario frente a emergencias.</p>
+      </div>
+    </div>
+
+    <form [formGroup]="formVoluntario" (ngSubmit)="postular()" class="report-form">
+      <div class="two">
+        <mat-form-field>
+          <mat-label>Nombre <span class="req">*</span></mat-label>
+          <input matInput formControlName="nombre">
+          @if (errVol('nombre', 'required')) { <small class="invalid">Campo obligatorio</small> }
+          @if (errVol('nombre', 'minlength')) { <small class="invalid">Mínimo 2 caracteres</small> }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Apellido <span class="req">*</span></mat-label>
+          <input matInput formControlName="apellido">
+          @if (errVol('apellido', 'required')) { <small class="invalid">Campo obligatorio</small> }
+          @if (errVol('apellido', 'minlength')) { <small class="invalid">Mínimo 2 caracteres</small> }
+        </mat-form-field>
+      </div>
+
+      <div class="two">
+        <mat-form-field>
+          <mat-label>Documento (DNI / CE) <span class="req">*</span></mat-label>
+          <input matInput formControlName="documento">
+          @if (errVol('documento', 'required')) { <small class="invalid">Campo obligatorio</small> }
+          @if (errVol('documento', 'pattern')) { <small class="invalid">DNI de 8 dígitos o CE de 9 a 12 caracteres</small> }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Teléfono</mat-label>
+          <input matInput formControlName="telefono">
+          @if (errVol('telefono', 'pattern')) { <small class="invalid">Solo números o símbolos válidos (+, -, espacios)</small> }
+        </mat-form-field>
+      </div>
+
+      <div class="two">
+        <mat-form-field>
+          <mat-label>Especialidad <span class="req">*</span></mat-label>
+          <mat-select formControlName="especialidad">
+            @for (esp of especialidades; track esp) {
+              <mat-option [value]="esp">{{ esp }}</mat-option>
+            }
+          </mat-select>
+          @if (errVol('especialidad', 'required')) { <small class="invalid">Campo obligatorio</small> }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Ubicación (distrito / sector) <span class="req">*</span></mat-label>
+          <input matInput formControlName="ubicacion" placeholder="Ej. Cajamarca - Sector San Sebastián">
+          @if (errVol('ubicacion', 'required')) { <small class="invalid">Campo obligatorio</small> }
+          @if (errVol('ubicacion', 'maxlength')) { <small class="invalid">Máximo 120 caracteres</small> }
+        </mat-form-field>
+      </div>
+
+      <div class="check-row">
+        <mat-checkbox formControlName="mayorEdad">
+          Declaro ser mayor de edad (+18 años) <span class="req">*</span>
+        </mat-checkbox>
+        @if (errVol('mayorEdad', 'required')) {
+          <small class="invalid">Debes confirmar que eres mayor de edad</small>
+        }
+      </div>
+
+      <button mat-flat-button type="submit">
+        <span>Enviar postulación</span>
+        <mat-icon>how_to_reg</mat-icon>
+      </button>
+
+      <p class="privacy-note">
+        <mat-icon>verified_user</mat-icon>
+        Los datos personales proporcionados se tratan exclusivamente para la atención de emergencias conforme a la Ley N.° 29733 (Ley de Protección de Datos Personales).
+      </p>
     </form>
   </section>
 </main>

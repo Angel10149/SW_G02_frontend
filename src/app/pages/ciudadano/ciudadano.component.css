@@ -137,6 +137,38 @@
   color: #b3261e;
 }
 
+.help-card {
+  border-left-color: #1565c0;
+}
+
+.help-card .nivel {
+  color: #1565c0;
+}
+
+.check-row {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 14px;
+}
+
+.privacy-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: #6b5d52;
+  line-height: 1.4;
+}
+
+.privacy-note mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #2e7d32;
+}
+
 @media (max-width: 600px) {
   .two { grid-template-columns: 1fr; }
   .brand-sub { display: none; }

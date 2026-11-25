@@ -30,6 +30,10 @@ export class VoluntarioService {
     return this.http.post(this.url, obj);
   }
 
+  postular(obj: Voluntario){
+    return this.http.post<Voluntario>(`${this.url}/postular`, obj);
+  }
+
   update(id: number, obj: Voluntario){
     return this.http.put(`${this.url}/${id}`, obj);
   }

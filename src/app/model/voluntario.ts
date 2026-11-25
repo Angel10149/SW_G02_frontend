@@ -1,10 +1,13 @@
 import { Brigada } from './brigada';
 
 export class Voluntario {
-    id: number;
+    id?: number | null;
     nombre: string;
     apellido: string;
     documento: string;
     telefono: string;
-    brigada: Brigada;
+    especialidad?: string;
+    ubicacion?: string;
+    mayorEdad?: boolean;
+    brigada?: Brigada | null;
 }
