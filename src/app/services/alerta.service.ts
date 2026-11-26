@@ -7,7 +7,7 @@ import { Alerta } from '../model/alerta';
   providedIn: 'root',
 })
 export class AlertaService {
-  private readonly url = `${environment.HOST}/v1/Alerta`;
+  private readonly url = `${environment.HOST}/v1/alerta`;
   private readonly http = inject(HttpClient);
   private readonly _list = signal<Alerta[]>([]);
   private readonly _message = signal<string>('');
@@ -17,6 +17,10 @@ export class AlertaService {
 
   findAll() {
     return this.http.get<Alerta[]>(this.url);
+  }
+
+  findVigentes() {
+    return this.http.get<Alerta[]>(`${this.url}/vigentes`);
   }
 
   findById(id: number) {

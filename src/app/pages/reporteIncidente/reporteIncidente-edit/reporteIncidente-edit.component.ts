@@ -41,7 +41,7 @@ export class ReporteIncidenteEditComponent {
     documentoCiudadano: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern('^[0-9A-Za-z]+$') ]),
     telefonoCiudadano: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern('^[0-9+ ]+$') ]),
     descripcion: new FormControl<string>('', [ Validators.required, Validators.minLength(5), Validators.maxLength(500) ]),
-    fecha: new FormControl<string>(this.ahora(), [ Validators.required ]),
+    fecha: new FormControl<string>({ value: this.ahora(), disabled: true }, [ Validators.required ]),
     estado: new FormControl<string>('PENDIENTE', [ Validators.required ]),
   }));
 
@@ -86,7 +86,11 @@ export class ReporteIncidenteEditComponent {
     if (form.invalid) return;
 
     const body: any = form.getRawValue();
-    if (body.fecha && body.fecha.length === 16) body.fecha += ':00';
+    if (!isEdit) {
+      body.fecha = this.ahora() + ':00';
+    } else if (body.fecha && body.fecha.length === 16) {
+      body.fecha += ':00';
+    }
     const obj = body as ReporteIncidente;
 
     const operation$ = isEdit ? this.service.update(id, obj) : this.service.save(obj);

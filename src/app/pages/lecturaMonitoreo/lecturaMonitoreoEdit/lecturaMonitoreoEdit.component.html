@@ -41,11 +41,8 @@
     </mat-form-field>
 
     <mat-form-field>
-        <mat-label>Fecha y hora <span class="req">*</span></mat-label>
-        <input matInput type="datetime-local" formControlName="fecha">
-        @if (err('fecha', 'required')) {
-            <small class="invalid">Campo obligatorio</small>
-        }
+        <mat-label>Fecha y hora (automática)</mat-label>
+        <input matInput type="datetime-local" formControlName="fecha" readonly>
     </mat-form-field>
 
     <div class="toggle-row">

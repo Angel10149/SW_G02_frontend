@@ -14,6 +14,7 @@ import { LayoutComponent } from './pages/layout/layout.component';
 import { LecturaMonitoreoComponent } from './pages/lecturaMonitoreo/lecturaMonitoreo.component';
 import { LecturaMonitoreoEditComponent } from './pages/lecturaMonitoreo/lecturaMonitoreoEdit/lecturaMonitoreoEdit.component';
 import { LoginComponent } from './pages/login/login.component';
+import { PostularVoluntarioComponent } from './pages/postular-voluntario/postular-voluntario.component';
 import { PuntoAyudaComponent } from './pages/puntoAyuda/puntoAyuda.component';
 import { PuntoAyudaEditComponent } from './pages/puntoAyuda/puntoAyudaEdit/puntoAyudaEdit.component';
 import { RecursoAyudaComponent } from './pages/recursoAyuda/recursoAyuda.component';
@@ -37,6 +38,10 @@ export const routes: Routes = [
   {
     path: 'ciudadano',
     component: CiudadanoComponent,
+  },
+  {
+    path: 'postular-voluntario',
+    component: PostularVoluntarioComponent,
   },
   {
     path: 'pages',

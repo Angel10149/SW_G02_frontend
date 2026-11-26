@@ -79,6 +79,16 @@
     color: #ef6c00 !important;
 }
 
+.back-bar {
+    margin-bottom: 6px;
+}
+
+.back-btn {
+    color: var(--ec-earth);
+    padding-left: 4px;
+    font-weight: 500;
+}
+
 @media (max-width: 600px) {
     .brand-sub { display: none; }
     .content { padding: 12px; }

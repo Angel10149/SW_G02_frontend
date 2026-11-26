@@ -1,3 +1,26 @@
-table {
+.mat-mdc-form-field {
+  font-size: 14px;
   width: 100%;
+}
+
+.estado-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 500;
+  padding: 4px 8px 4px 12px;
+  transition: filter .15s ease;
+}
+
+.estado-btn:hover {
+  filter: brightness(0.93);
+}
+
+.estado-btn mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
 }

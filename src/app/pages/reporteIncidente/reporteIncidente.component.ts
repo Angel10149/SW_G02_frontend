@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
@@ -20,6 +21,7 @@ import { ReporteIncidenteService } from '../../services/reporteIncidente.service
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatMenuModule,
     MatPaginatorModule,
     MatSortModule,
     MatButtonModule,
@@ -43,6 +45,13 @@ export class ReporteIncidenteComponent {
   protected $list = this.service.$listChange;
 
   protected displayedColumns: string[] = ['id', 'zona', 'nombreCiudadano', 'apellidoCiudadano', 'fecha', 'estado', 'actions'];
+
+  protected readonly estados = [
+    { valor: 'PENDIENTE', etiqueta: 'Pendiente' },
+    { valor: 'EN_ATENCION', etiqueta: 'En atención' },
+    { valor: 'ATENDIDO', etiqueta: 'Atendido' },
+    { valor: 'DESCARTADO', etiqueta: 'Descartado' },
+  ];
 
   // Columnas con objeto anidado: se ordena por el campo que se muestra
   private readonly labels: Record<string, string> = {"zona":"nombre"};
@@ -84,6 +93,25 @@ export class ReporteIncidenteComponent {
   applyFilter(e: any) {
     const filterValue = e.target.value;
     this.$dataSource().filter = filterValue.trim().toLowerCase();
+  }
+
+  protected etiquetaEstado(valor: string): string {
+    return this.estados.find(e => e.valor === valor)?.etiqueta ?? valor;
+  }
+
+  protected cambiarEstado(row: ReporteIncidente, nuevoEstado: string) {
+    if (row.estado === nuevoEstado) return;
+
+    const actualizado: ReporteIncidente = { ...row, estado: nuevoEstado };
+    this.service.update(row.id, actualizado)
+      .pipe(
+        switchMap(() => this.service.findAll()),
+        tap(data => this.service.setListChange(data)),
+        tap(() => this.service.setMessageChange(`Estado actualizado a "${this.etiquetaEstado(nuevoEstado)}"`))
+      )
+      .subscribe({
+        error: () => this.service.setMessageChange('No se pudo actualizar el estado del reporte')
+      });
   }
 
   delete(id: number) {

@@ -1,0 +1,112 @@
+<div class="vol-page">
+  <div class="vol-card">
+    <img src="logo.svg" class="vol-logo" alt="Logo EmergenciApp">
+    <h2>REGISTRARME COMO VOLUNTARIO</h2>
+    <p class="vol-sub">Súmate al equipo de apoyo ante emergencias · El Niño Costero</p>
+
+    @if ($registrado()) {
+      <div class="success-box">
+        <mat-icon>check_circle</mat-icon>
+        <h3>¡Postulación registrada!</h3>
+        <p>Gracias por tu solidaridad. Defensa Civil revisará tus datos y te asignará a una brigada según tu especialidad y ubicación.</p>
+        <div class="success-actions">
+          <button mat-flat-button type="button" routerLink="/login">Volver al inicio de sesión</button>
+          <button mat-stroked-button type="button" (click)="nuevoRegistro()">Registrar otro voluntario</button>
+        </div>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="enviar()" class="vol-form">
+        <div class="two">
+          <mat-form-field>
+            <mat-label>Nombre <span class="req">*</span></mat-label>
+            <input matInput formControlName="nombre" autocomplete="given-name">
+            @if (err('nombre', 'required')) { <small class="invalid">Campo obligatorio</small> }
+            @if (err('nombre', 'minlength')) { <small class="invalid">Mínimo 2 caracteres</small> }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Apellido <span class="req">*</span></mat-label>
+            <input matInput formControlName="apellido" autocomplete="family-name">
+            @if (err('apellido', 'required')) { <small class="invalid">Campo obligatorio</small> }
+            @if (err('apellido', 'minlength')) { <small class="invalid">Mínimo 2 caracteres</small> }
+          </mat-form-field>
+        </div>
+
+        <div class="two">
+          <mat-form-field>
+            <mat-label>DNI / CE (opcional)</mat-label>
+            <input matInput formControlName="documento" placeholder="8 dígitos o CE">
+            @if (err('documento', 'pattern')) { <small class="invalid">DNI de 8 dígitos o CE de 9 a 12 caracteres</small> }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Teléfono</mat-label>
+            <input matInput formControlName="telefono" placeholder="Ej. 987654321" autocomplete="tel">
+            @if (err('telefono', 'pattern')) { <small class="invalid">Solo números o símbolos válidos (+, -, espacios)</small> }
+          </mat-form-field>
+        </div>
+
+        <mat-form-field>
+          <mat-label>Especialidad o área en la que puedes ayudar <span class="req">*</span></mat-label>
+          <mat-select formControlName="especialidadSelect" (selectionChange)="onEspecialidadChange()">
+            @for (esp of especialidades; track esp) {
+              <mat-option [value]="esp">{{ esp }}</mat-option>
+            }
+          </mat-select>
+          @if (err('especialidadSelect', 'required')) { <small class="invalid">Selecciona una opción</small> }
+        </mat-form-field>
+
+        @if (esOtraEspecialidad) {
+          <mat-form-field>
+            <mat-label>¿En qué podrías ayudar? <span class="req">*</span></mat-label>
+            <input matInput formControlName="especialidadOtra" placeholder="Ej. Conducción, cocina comunitaria, apoyo psicológico...">
+            @if (err('especialidadOtra', 'required')) { <small class="invalid">Indícanos en qué podrías ayudar</small> }
+            @if (err('especialidadOtra', 'minlength')) { <small class="invalid">Mínimo 3 caracteres</small> }
+            @if (err('especialidadOtra', 'maxlength')) { <small class="invalid">Máximo 80 caracteres</small> }
+          </mat-form-field>
+        }
+
+        <mat-form-field>
+          <mat-label>Ubicación (distrito / sector) <span class="req">*</span></mat-label>
+          <input matInput formControlName="ubicacion" placeholder="Ej. Cajamarca - Sector San Sebastián">
+          @if (err('ubicacion', 'required')) { <small class="invalid">Campo obligatorio</small> }
+          @if (err('ubicacion', 'maxlength')) { <small class="invalid">Máximo 120 caracteres</small> }
+        </mat-form-field>
+
+        <div class="check-row">
+          <mat-checkbox formControlName="mayorEdad">
+            Declaro ser mayor de edad (+18 años) <span class="req">*</span>
+          </mat-checkbox>
+          @if (err('mayorEdad', 'required')) {
+            <small class="invalid">Es obligatorio ser mayor de 18 años para registrarse como voluntario</small>
+          }
+        </div>
+
+        @if ($error()) {
+          <p class="vol-error">{{ $error() }}</p>
+        }
+
+        <button mat-flat-button type="submit" class="vol-btn" [disabled]="$enviando()">
+          <mat-icon>how_to_reg</mat-icon>
+          <span>{{ $enviando() ? 'Enviando...' : 'Registrarme como voluntario' }}</span>
+        </button>
+
+        <p class="privacy-note">
+          <mat-icon>verified_user</mat-icon>
+          Los datos personales proporcionados se tratan exclusivamente para la atención de emergencias conforme a la Ley N.° 29733.
+        </p>
+      </form>
+    }
+
+    <div class="vol-links">
+      <a class="vol-link" routerLink="/login">
+        <mat-icon>arrow_back</mat-icon>
+        Volver al inicio de sesión
+      </a>
+      <a class="vol-link" routerLink="/ciudadano">
+        <mat-icon>campaign</mat-icon>
+        Ver alertas y puntos de ayuda
+      </a>
+    </div>
+  </div>
+</div>

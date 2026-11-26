@@ -72,11 +72,8 @@
     </mat-form-field>
 
     <mat-form-field>
-        <mat-label>Fecha de emisión <span class="req">*</span></mat-label>
-        <input matInput type="datetime-local" formControlName="fechaEmision">
-        @if (err('fechaEmision', 'required')) {
-            <small class="invalid">Campo obligatorio</small>
-        }
+        <mat-label>Fecha de emisión (automática)</mat-label>
+        <input matInput type="datetime-local" formControlName="fechaEmision" readonly>
     </mat-form-field>
 
     <div class="toggle-row">

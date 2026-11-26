@@ -67,3 +67,18 @@ h2 {
   width: 18px;
   height: 18px;
 }
+
+.login-link-voluntario {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff3ec;
+  color: var(--ec-magma);
+  font-weight: 500;
+  border: 1px solid #f4cbb6;
+  transition: background .15s ease;
+}
+
+.login-link-voluntario:hover {
+  background: #ffe4d6;
+}

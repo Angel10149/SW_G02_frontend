@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
@@ -6,8 +7,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { catchError, of } from 'rxjs';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { catchError, filter, of } from 'rxjs';
 import { Alerta } from '../../model/alerta';
 import { ReporteIncidente } from '../../model/reporteIncidente';
 import { AlertaService } from '../../services/alerta.service';
@@ -35,6 +36,8 @@ export class LayoutComponent {
   protected readonly auth = inject(AuthService);
   private readonly svcAlerta = inject(AlertaService);
   private readonly svcReporte = inject(ReporteIncidenteService);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
 
   protected readonly $alertasVigentes = signal<Alerta[]>([]);
   protected readonly $reportesPendientes = signal<ReporteIncidente[]>([]);
@@ -43,13 +46,31 @@ export class LayoutComponent {
   );
 
   protected readonly $darkMode = signal<boolean>(false);
+  protected readonly $isInicio = signal<boolean>(true);
 
   constructor() {
     const savedTheme = localStorage.getItem('emergencia-theme') === 'dark';
     this.$darkMode.set(savedTheme);
     document.body.classList.toggle('dark-theme', savedTheme);
 
+    this.actualizarRuta(this.router.url);
+    this.router.events
+      .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
+      .subscribe(e => this.actualizarRuta(e.urlAfterRedirects));
+
     this.cargarNotificaciones();
+  }
+
+  private actualizarRuta(url: string) {
+    this.$isInicio.set(url === '/pages/inicio' || url === '/pages' || url === '/pages/');
+  }
+
+  protected goBack() {
+    if (window.history.length > 1) {
+      this.location.back();
+    } else {
+      this.router.navigate(['/pages/inicio']);
+    }
   }
 
   protected cargarNotificaciones() {

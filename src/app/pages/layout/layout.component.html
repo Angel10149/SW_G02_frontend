@@ -9,7 +9,7 @@
             }
         </button>
 
-        <img src="logo.svg" class="brand-logo" alt="Logo EmergenciApp">
+        <img src="log.png" class="brand-logo" alt="Logo EmergenciApp">
         <span class="brand">EMERGENCIAPP</span>
         <span class="brand-sub">El Niño Costero</span>
 
@@ -158,6 +158,14 @@
 
         <mat-sidenav-content>
             <div class="content">
+                @if (!$isInicio()) {
+                    <div class="back-bar no-print">
+                        <button mat-button type="button" class="back-btn" (click)="goBack()" aria-label="Regresar atrás">
+                            <mat-icon>arrow_back</mat-icon>
+                            <span>Regresar</span>
+                        </button>
+                    </div>
+                }
                 <router-outlet></router-outlet>
             </div>
         </mat-sidenav-content>

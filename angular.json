@@ -33,7 +33,7 @@
                 "glob": ".htaccess",
                 "input": "public"
               }
-            ],
+            ],  
             "styles": ["src/material-theme.scss", "src/styles.css"]
           },
           "configurations": {

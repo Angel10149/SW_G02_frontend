@@ -51,8 +51,8 @@ export class VoluntarioEditComponent {
     id: new FormControl<number | null>(null),
     nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80) ]),
     apellido: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80) ]),
-    // DNI (8 dígitos) o carné de extranjería (9 a 12 letras/números); misma regla que el backend
-    documento: new FormControl<string>('', [ Validators.required, Validators.pattern('^([0-9]{8}|[A-Za-z0-9]{9,12})$') ]),
+    // DNI (8 dígitos) o carné de extranjería (9 a 12 letras/números), opcional; misma regla que el backend
+    documento: new FormControl<string>('', [ Validators.pattern('^([0-9]{8}|[A-Za-z0-9]{9,12})$') ]),
     // Números, espacios, +, - y paréntesis; misma regla que el backend
     telefono: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern('^[0-9+()\\-\\s]*$') ]),
     especialidad: new FormControl<string>('', [ Validators.required, noBlank, Validators.maxLength(80) ]),

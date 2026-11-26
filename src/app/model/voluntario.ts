@@ -4,7 +4,7 @@ export class Voluntario {
     id?: number | null;
     nombre: string;
     apellido: string;
-    documento: string;
+    documento?: string | null;
     telefono: string;
     especialidad?: string;
     ubicacion?: string;

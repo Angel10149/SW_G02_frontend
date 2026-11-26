@@ -44,7 +44,22 @@
 
     <ng-container matColumnDef="estado">
       <th mat-header-cell *matHeaderCellDef mat-sort-header> ESTADO </th>
-      <td mat-cell *matCellDef="let row"> <span class="estado estado-{{row.estado}}">{{row.estado}}</span> </td>
+      <td mat-cell *matCellDef="let row">
+        <button type="button" class="estado estado-{{row.estado}} estado-btn"
+          [matMenuTriggerFor]="estadoMenu"
+          aria-label="Cambiar estado del reporte">
+          <span>{{ etiquetaEstado(row.estado) }}</span>
+          <mat-icon>arrow_drop_down</mat-icon>
+        </button>
+        <mat-menu #estadoMenu="matMenu">
+          @for (est of estados; track est.valor) {
+            <button mat-menu-item (click)="cambiarEstado(row, est.valor)">
+              <mat-icon>{{ row.estado === est.valor ? 'check' : 'radio_button_unchecked' }}</mat-icon>
+              <span>{{ est.etiqueta }}</span>
+            </button>
+          }
+        </mat-menu>
+      </td>
     </ng-container>
 
     <ng-container matColumnDef="actions">

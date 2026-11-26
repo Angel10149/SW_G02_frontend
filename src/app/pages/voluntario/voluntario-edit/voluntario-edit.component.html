@@ -38,11 +38,8 @@
     </mat-form-field>
 
     <mat-form-field>
-        <mat-label>Documento <span class="req">*</span></mat-label>
+        <mat-label>Documento (opcional)</mat-label>
         <input matInput formControlName="documento">
-        @if (err('documento', 'required')) {
-            <small class="invalid">Campo obligatorio</small>
-        }
         @if (err('documento', 'pattern')) {
             <small class="invalid">DNI de 8 dígitos o carné de extranjería de 9 a 12 caracteres</small>
         }

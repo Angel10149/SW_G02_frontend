@@ -40,7 +40,7 @@ export class LecturaMonitoreoEditComponent {
     estacionMonitoreo: new FormControl<any>(null, [ Validators.required ]),
     valor: new FormControl<number | null>(null, [ Validators.required ]),
     unidadMedida: new FormControl<string>('', [ Validators.required, Validators.maxLength(30) ]),
-    fecha: new FormControl<string>(this.ahora(), [ Validators.required ]),
+    fecha: new FormControl<string>({ value: this.ahora(), disabled: true }, [ Validators.required ]),
     exedeUmbral: new FormControl<boolean>(false),
   }));
 
@@ -84,7 +84,11 @@ export class LecturaMonitoreoEditComponent {
     if (form.invalid) return;
 
     const body: any = form.getRawValue();
-    if (body.fecha && body.fecha.length === 16) body.fecha += ':00';
+    if (!isEdit) {
+      body.fecha = this.ahora() + ':00';
+    } else if (body.fecha && body.fecha.length === 16) {
+      body.fecha += ':00';
+    }
     const obj = body as LecturaMonitoreo;
 
     const operation$ = isEdit ? this.service.update(id, obj) : this.service.save(obj);

@@ -48,7 +48,7 @@ export class AlertaEditComponent {
     usuario: new FormControl<any>(null, [ Validators.required ]),
     nivel: new FormControl<any>(null, [ Validators.required ]),
     descripcion: new FormControl<string>('', [ Validators.required, Validators.minLength(5), Validators.maxLength(120) ]),
-    fechaEmision: new FormControl<string>(this.ahora(), [ Validators.required ]),
+    fechaEmision: new FormControl<string>({ value: this.ahora(), disabled: true }, [ Validators.required ]),
     enabled: new FormControl<boolean>(true),
   }));
 
@@ -104,7 +104,11 @@ export class AlertaEditComponent {
     if (form.invalid) return;
 
     const body: any = form.getRawValue();
-    if (body.fechaEmision && body.fechaEmision.length === 16) body.fechaEmision += ':00';
+    if (!isEdit) {
+      body.fechaEmision = this.ahora() + ':00';
+    } else if (body.fechaEmision && body.fechaEmision.length === 16) {
+      body.fechaEmision += ':00';
+    }
     const obj = body as Alerta;
 
     const operation$ = isEdit ? this.service.update(id, obj) : this.service.save(obj);

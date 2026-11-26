@@ -15,8 +15,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(request).pipe(
     catchError(err => {
-      // Token vencido o inválido: se cierra la sesión (el login mismo no cuenta)
-      if (err.status === 401 && !req.url.includes('/v1/auth/')) {
+      // Token vencido o inválido: se cierra la sesión (solo si había token y no es login)
+      if (err.status === 401 && token && !req.url.includes('/v1/auth/')) {
         auth.logout();
       }
       return throwError(() => err);
