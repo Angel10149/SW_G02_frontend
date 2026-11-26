@@ -40,7 +40,7 @@ export class ZonaRiesgoComponent {
   // Enlaza con el signal del service: cada cambio en la lista actualiza la tabla
   protected $list = this.service.$listChange;
 
-  protected displayedColumns: string[] = ['idZona', 'nombre', 'distrito', 'nivelRiesgo', 'poblacionEstimada', 'actions'];
+  protected displayedColumns: string[] = ['idZona', 'nombre', 'distrito', 'nivelRiesgo', 'poblacionEstimada', 'latitud', 'longitud', 'actions'];
 
   // Columnas con objeto anidado: se ordena por el campo que se muestra
   private readonly labels: Record<string, string> = {"nivelRiesgo":"nombre"};

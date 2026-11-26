@@ -24,3 +24,9 @@
   width: 18px;
   height: 18px;
 }
+
+.desc-cell {
+  max-width: 280px;
+  white-space: normal;
+  word-break: break-word;
+}

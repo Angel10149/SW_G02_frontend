@@ -13,7 +13,7 @@
         <mat-label>Zona <span class="req">*</span></mat-label>
         <mat-select formControlName="zona" [compareWith]="cmp_zona">
             @for (o of $opt_zona(); track o.idZona) {
-                <mat-option [value]="o">{{ o.nombre }}</mat-option>
+                <mat-option [value]="o">{{ o.nombre }}{{ o.distrito ? ' - ' + o.distrito : '' }}</mat-option>
             }
         </mat-select>
         @if (err('zona', 'required')) {

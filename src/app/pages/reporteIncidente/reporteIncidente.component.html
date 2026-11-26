@@ -24,7 +24,7 @@
 
     <ng-container matColumnDef="zona">
       <th mat-header-cell *matHeaderCellDef mat-sort-header> ZONA </th>
-      <td mat-cell *matCellDef="let row"> {{row.zona?.nombre}} </td>
+      <td mat-cell *matCellDef="let row"> {{row.zona?.nombre}}{{row.zona?.distrito ? ' - ' + row.zona.distrito : ''}} </td>
     </ng-container>
 
     <ng-container matColumnDef="nombreCiudadano">
@@ -35,6 +35,21 @@
     <ng-container matColumnDef="apellidoCiudadano">
       <th mat-header-cell *matHeaderCellDef mat-sort-header> APELLIDO DEL CIUDADANO </th>
       <td mat-cell *matCellDef="let row"> {{row.apellidoCiudadano}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="documentoCiudadano">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> DOCUMENTO </th>
+      <td mat-cell *matCellDef="let row"> {{row.documentoCiudadano || '-'}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="telefonoCiudadano">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> TELÉFONO </th>
+      <td mat-cell *matCellDef="let row"> {{row.telefonoCiudadano || '-'}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="descripcion">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> DESCRIPCIÓN </th>
+      <td mat-cell *matCellDef="let row" class="desc-cell"> {{row.descripcion}} </td>
     </ng-container>
 
     <ng-container matColumnDef="fecha">

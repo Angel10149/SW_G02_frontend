@@ -39,7 +39,17 @@
 
     <ng-container matColumnDef="poblacionEstimada">
       <th mat-header-cell *matHeaderCellDef mat-sort-header> POBLACIÓN ESTIMADA </th>
-      <td mat-cell *matCellDef="let row"> {{row.poblacionEstimada}} </td>
+      <td mat-cell *matCellDef="let row"> {{row.poblacionEstimada ?? '-'}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="latitud">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> LATITUD </th>
+      <td mat-cell *matCellDef="let row"> {{row.latitud ?? '-'}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="longitud">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> LONGITUD </th>
+      <td mat-cell *matCellDef="let row"> {{row.longitud ?? '-'}} </td>
     </ng-container>
 
     <ng-container matColumnDef="actions">

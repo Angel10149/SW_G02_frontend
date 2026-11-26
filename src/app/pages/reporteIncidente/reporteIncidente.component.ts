@@ -44,7 +44,7 @@ export class ReporteIncidenteComponent {
   // Enlaza con el signal del service: cada cambio en la lista actualiza la tabla
   protected $list = this.service.$listChange;
 
-  protected displayedColumns: string[] = ['id', 'zona', 'nombreCiudadano', 'apellidoCiudadano', 'fecha', 'estado', 'actions'];
+  protected displayedColumns: string[] = ['id', 'zona', 'nombreCiudadano', 'apellidoCiudadano', 'documentoCiudadano', 'telefonoCiudadano', 'descripcion', 'fecha', 'estado', 'actions'];
 
   protected readonly estados = [
     { valor: 'PENDIENTE', etiqueta: 'Pendiente' },
