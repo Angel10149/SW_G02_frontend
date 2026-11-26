@@ -17,6 +17,7 @@ import { TipoRiesgo } from '../../../model/tipoRiesgo';
 import { TipoRiesgoService } from '../../../services/tipoRiesgo.service';
 import { Usuario } from '../../../model/usuario';
 import { UsuarioService } from '../../../services/usuario.service';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   imports: [
@@ -40,6 +41,7 @@ export class AlertaEditComponent {
   private readonly svcZonaRiesgo = inject(ZonaRiesgoService);
   private readonly svcTipoRiesgo = inject(TipoRiesgoService);
   private readonly svcUsuario = inject(UsuarioService);
+  private readonly auth = inject(AuthService);
 
   protected $form = signal(new FormGroup({
     idAlerta: new FormControl<number | null>(null),
@@ -80,6 +82,18 @@ export class AlertaEditComponent {
           if (data.fechaEmision) data.fechaEmision = String(data.fechaEmision).substring(0, 16);
           this.$form().patchValue(data);
         });
+      }
+    });
+
+    // Al crear una nueva alerta, preselecciona automáticamente al usuario logueado
+    effect(() => {
+      if (this.$isEdit()) return;
+      const ctrl = this.$form().controls.usuario;
+      if (ctrl.value) return;
+      const currentUserName = this.auth.$session()?.userName;
+      const match = this.$optUsuario().find(u => u.userName === currentUserName);
+      if (match) {
+        ctrl.setValue(match);
       }
     });
   }

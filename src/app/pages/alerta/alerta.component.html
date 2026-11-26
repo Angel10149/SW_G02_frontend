@@ -24,12 +24,17 @@
 
     <ng-container matColumnDef="zonaRiesgo">
       <th mat-header-cell *matHeaderCellDef mat-sort-header> ZONA DE RIESGO </th>
-      <td mat-cell *matCellDef="let row"> {{row.zonaRiesgo?.nombre}} </td>
+      <td mat-cell *matCellDef="let row"> {{row.zonaRiesgo?.nombre}}{{row.zonaRiesgo?.distrito ? ' - ' + row.zonaRiesgo.distrito : ''}} </td>
     </ng-container>
 
     <ng-container matColumnDef="tipoRiesgo">
       <th mat-header-cell *matHeaderCellDef mat-sort-header> TIPO DE RIESGO </th>
       <td mat-cell *matCellDef="let row"> {{row.tipoRiesgo?.nombre}} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="usuario">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> EMITIDA POR </th>
+      <td mat-cell *matCellDef="let row"> {{row.usuario?.userName || '-'}} </td>
     </ng-container>
 
     <ng-container matColumnDef="nivel">
