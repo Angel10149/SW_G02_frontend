@@ -58,10 +58,16 @@ export class UsuarioEditComponent {
   constructor() {
     effect(() => {
       const id = this.$id();
+      const passCtrl = this.$form().controls.password;
       if (id) {
+        passCtrl.setValidators([Validators.minLength(6), Validators.maxLength(120)]);
+        passCtrl.updateValueAndValidity();
         this.service.findById(id).subscribe((data: any) => {
           this.$form().patchValue(data);
         });
+      } else {
+        passCtrl.setValidators([Validators.required, Validators.minLength(6), Validators.maxLength(120)]);
+        passCtrl.updateValueAndValidity();
       }
     });
   }

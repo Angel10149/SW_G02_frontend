@@ -31,9 +31,13 @@ export class PostularVoluntarioComponent {
 
   protected readonly especialidades = [
     'Salud/Medicina',
+    'Enfermería',
     'Primeros auxilios',
     'Rescate',
     'Logística',
+    'Telecomunicaciones',
+    'Psicología',
+    'Transporte',
     'Apoyo general',
     'Otra (especificar)',
   ];
