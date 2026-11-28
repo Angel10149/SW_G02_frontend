@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { noBlank } from '../../util/validadores';
 
 @Component({
   imports: [
@@ -25,8 +26,8 @@ export class LoginComponent {
   private readonly router = inject(Router);
 
   protected $form = signal(new FormGroup({
-    userName: new FormControl<string>('', [ Validators.required ]),
-    password: new FormControl<string>('', [ Validators.required ]),
+    userName: new FormControl<string>('', [ Validators.required, noBlank ]),
+    password: new FormControl<string>('', [ Validators.required, noBlank ]),
   }));
 
   protected $error = signal('');
