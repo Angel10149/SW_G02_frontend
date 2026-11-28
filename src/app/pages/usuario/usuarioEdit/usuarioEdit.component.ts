@@ -11,6 +11,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap, tap } from 'rxjs';
 import { Rol, Usuario } from '../../../model/usuario';
 import { UsuarioService } from '../../../services/usuario.service';
+import { PATRON_NOMBRE, PATRON_USUARIO, mensajeError, noBlank } from '../../../util/validadores';
 
 @Component({
   imports: [
@@ -34,11 +35,11 @@ export class UsuarioEditComponent {
 
   protected $form = signal(new FormGroup({
     idUsuario: new FormControl<number | null>(null),
-    userName: new FormControl<string>('', [ Validators.required, Validators.minLength(4), Validators.maxLength(60) ]),
+    userName: new FormControl<string>('', [ Validators.required, Validators.minLength(4), Validators.maxLength(60), Validators.pattern(PATRON_USUARIO) ]),
     password: new FormControl<string>('', [ Validators.required, Validators.minLength(6), Validators.maxLength(120) ]),
     rol: new FormControl<any>(null, [ Validators.required ]),
-    nombre: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(60) ]),
-    apellido: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(60) ]),
+    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(60), Validators.pattern(PATRON_NOMBRE) ]),
+    apellido: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(60), Validators.pattern(PATRON_NOMBRE) ]),
     enabled: new FormControl<boolean>(true),
   }));
 
@@ -60,13 +61,13 @@ export class UsuarioEditComponent {
       const id = this.$id();
       const passCtrl = this.$form().controls.password;
       if (id) {
-        passCtrl.setValidators([Validators.minLength(6), Validators.maxLength(120)]);
+        passCtrl.setValidators([noBlank, Validators.minLength(6), Validators.maxLength(120)]);
         passCtrl.updateValueAndValidity();
         this.service.findById(id).subscribe((data: any) => {
           this.$form().patchValue(data);
         });
       } else {
-        passCtrl.setValidators([Validators.required, Validators.minLength(6), Validators.maxLength(120)]);
+        passCtrl.setValidators([Validators.required, noBlank, Validators.minLength(6), Validators.maxLength(120)]);
         passCtrl.updateValueAndValidity();
       }
     });
@@ -77,12 +78,16 @@ export class UsuarioEditComponent {
     return !!(c?.errors?.[code] && c.touched);
   }
 
+  // Evita el doble envío: mientras se guarda no se acepta otro clic
+  protected readonly $guardando = signal(false);
+
   operate() {
     const form = this.$form();
     const isEdit = this.$isEdit();
     const id = this.$id();
 
-    if (form.invalid) return;
+    if (form.invalid || this.$guardando()) return;
+    this.$guardando.set(true);
 
     const body: any = form.getRawValue();
 
@@ -97,7 +102,10 @@ export class UsuarioEditComponent {
     )
     .subscribe({
       next: () => this.router.navigate(['/pages/usuario']),
-      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+      error: (err) => {
+        this.$guardando.set(false);
+        this.service.setMessageChange(mensajeError(err));
+      }
     });
   }
 }

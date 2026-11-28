@@ -13,6 +13,7 @@ import { Voluntario } from '../../../model/voluntario';
 import { VoluntarioService } from '../../../services/voluntario.service';
 import { Brigada } from '../../../model/brigada';
 import { BrigadaService } from '../../../services/brigada.service';
+import { PATRON_CON_LETRA, PATRON_NOMBRE, PATRON_TELEFONO, mensajeError } from '../../../util/validadores';
 
 // Rechaza textos que solo tienen espacios (p. ej. "   ")
 const noBlank: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
@@ -49,14 +50,14 @@ export class VoluntarioEditComponent {
 
   protected $form = signal(new FormGroup({
     id: new FormControl<number | null>(null),
-    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80) ]),
-    apellido: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80) ]),
+    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(PATRON_NOMBRE) ]),
+    apellido: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(PATRON_NOMBRE) ]),
     // DNI (8 dígitos) o carné de extranjería (9 a 12 letras/números), opcional; misma regla que el backend
     documento: new FormControl<string>('', [ Validators.pattern('^([0-9]{8}|[A-Za-z0-9]{9,12})$') ]),
     // Números, espacios, +, - y paréntesis; misma regla que el backend
-    telefono: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern('^[0-9+()\\-\\s]*$') ]),
+    telefono: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern(PATRON_TELEFONO) ]),
     especialidad: new FormControl<string>('', [ Validators.required, noBlank, Validators.maxLength(80) ]),
-    ubicacion: new FormControl<string>('', [ Validators.required, noBlank, Validators.maxLength(120) ]),
+    ubicacion: new FormControl<string>('', [ Validators.required, noBlank, Validators.maxLength(120), Validators.pattern(PATRON_CON_LETRA) ]),
     mayorEdad: new FormControl<boolean>(false, [ Validators.requiredTrue ]),
     brigada: new FormControl<any>(null),
   }));
@@ -87,12 +88,16 @@ export class VoluntarioEditComponent {
     return !!(c?.errors?.[code] && c.touched);
   }
 
+  // Evita el doble envío: mientras se guarda no se acepta otro clic
+  protected readonly $guardando = signal(false);
+
   operate() {
     const form = this.$form();
     const isEdit = this.$isEdit();
     const id = this.$id();
 
-    if (form.invalid) return;
+    if (form.invalid || this.$guardando()) return;
+    this.$guardando.set(true);
 
     const body: any = form.getRawValue();
 
@@ -108,7 +113,10 @@ export class VoluntarioEditComponent {
     .subscribe({
       next: () => this.router.navigate(['/pages/voluntario']),
       // Muestra el mensaje que envía el backend (p. ej. documento duplicado); si no hay, el genérico
-      error: (err) => this.service.setMessageChange(err?.error?.message ?? err?.error?.detail ?? 'No se pudo guardar. Revise los datos e intente de nuevo')
+      error: (err) => {
+        this.$guardando.set(false);
+        this.service.setMessageChange(mensajeError(err));
+      }
     });
   }
 }

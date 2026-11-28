@@ -12,6 +12,7 @@ import { Brigada } from '../../../model/brigada';
 import { BrigadaService } from '../../../services/brigada.service';
 import { ZonaRiesgo } from '../../../model/zonaRiesgo';
 import { ZonaRiesgoService } from '../../../services/zonaRiesgo.service';
+import { PATRON_CON_LETRA, mensajeError } from '../../../util/validadores';
 
 // Rechaza textos que solo tienen espacios (p. ej. "   ")
 const noBlank: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
@@ -39,8 +40,8 @@ export class BrigadaEditComponent {
 
   protected $form = signal(new FormGroup({
     id: new FormControl<number | null>(null),
-    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(3), Validators.maxLength(100) ]),
-    tipo: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(50) ]),
+    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(PATRON_CON_LETRA) ]),
+    tipo: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(50), Validators.pattern(PATRON_CON_LETRA) ]),
     zona: new FormControl<any>(null, [ Validators.required ]),
   }));
 
@@ -70,12 +71,16 @@ export class BrigadaEditComponent {
     return !!(c?.errors?.[code] && c.touched);
   }
 
+  // Evita el doble envío: mientras se guarda no se acepta otro clic
+  protected readonly $guardando = signal(false);
+
   operate() {
     const form = this.$form();
     const isEdit = this.$isEdit();
     const id = this.$id();
 
-    if (form.invalid) return;
+    if (form.invalid || this.$guardando()) return;
+    this.$guardando.set(true);
 
     const body: any = form.getRawValue();
 
@@ -91,7 +96,10 @@ export class BrigadaEditComponent {
     .subscribe({
       next: () => this.router.navigate(['/pages/brigada']),
       // Muestra el mensaje que envía el backend (p. ej. zona inexistente); si no hay, el genérico
-      error: (err) => this.service.setMessageChange(err?.error?.message ?? err?.error?.detail ?? 'No se pudo guardar. Revise los datos e intente de nuevo')
+      error: (err) => {
+        this.$guardando.set(false);
+        this.service.setMessageChange(mensajeError(err));
+      }
     });
   }
 }

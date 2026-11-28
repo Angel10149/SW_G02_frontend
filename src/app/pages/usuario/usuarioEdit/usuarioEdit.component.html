@@ -21,6 +21,9 @@
         @if (err('userName', 'maxlength')) {
             <small class="invalid">Máximo 60 caracteres</small>
         }
+        @if (err('userName', 'pattern')) {
+            <small class="invalid">Solo letras, números, punto, guion o guion bajo, sin espacios</small>
+        }
     </mat-form-field>
 
     <mat-form-field>
@@ -61,6 +64,9 @@
         @if (err('nombre', 'maxlength')) {
             <small class="invalid">Máximo 60 caracteres</small>
         }
+        @if (err('nombre', 'pattern')) {
+            <small class="invalid">Solo letras</small>
+        }
     </mat-form-field>
 
     <mat-form-field>
@@ -75,6 +81,9 @@
         @if (err('apellido', 'maxlength')) {
             <small class="invalid">Máximo 60 caracteres</small>
         }
+        @if (err('apellido', 'pattern')) {
+            <small class="invalid">Solo letras</small>
+        }
     </mat-form-field>
 
     <div class="toggle-row">
@@ -82,7 +91,7 @@
     </div>
 
     <div class="actions">
-        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid || $guardando()">
             <span>Guardar</span>
             <mat-icon>done</mat-icon>
         </button>
