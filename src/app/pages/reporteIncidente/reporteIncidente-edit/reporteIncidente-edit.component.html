@@ -33,6 +33,9 @@
         @if (err('nombreCiudadano', 'maxlength')) {
             <small class="invalid">Máximo 80 caracteres</small>
         }
+        @if (err('nombreCiudadano', 'pattern')) {
+            <small class="invalid">Solo letras</small>
+        }
     </mat-form-field>
 
     <mat-form-field>
@@ -47,6 +50,9 @@
         @if (err('apellidoCiudadano', 'maxlength')) {
             <small class="invalid">Máximo 80 caracteres</small>
         }
+        @if (err('apellidoCiudadano', 'pattern')) {
+            <small class="invalid">Solo letras</small>
+        }
     </mat-form-field>
 
     <mat-form-field>
@@ -56,7 +62,7 @@
             <small class="invalid">Máximo 20 caracteres</small>
         }
         @if (err('documentoCiudadano', 'pattern')) {
-            <small class="invalid">Solo letras y números</small>
+            <small class="invalid">DNI de 8 dígitos o CE de 9 a 12 caracteres</small>
         }
     </mat-form-field>
 
@@ -67,7 +73,7 @@
             <small class="invalid">Máximo 20 caracteres</small>
         }
         @if (err('telefonoCiudadano', 'pattern')) {
-            <small class="invalid">Solo números, espacios o +</small>
+            <small class="invalid">Solo números o símbolos válidos (+, -, espacios)</small>
         }
     </mat-form-field>
 
@@ -82,6 +88,9 @@
         }
         @if (err('descripcion', 'maxlength')) {
             <small class="invalid">Máximo 500 caracteres</small>
+        }
+        @if (err('descripcion', 'pattern')) {
+            <small class="invalid">Debe contener letras</small>
         }
     </mat-form-field>
 
@@ -103,7 +112,7 @@
     </mat-form-field>
 
     <div class="actions">
-        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid || $guardando()">
             <span>Guardar</span>
             <mat-icon>done</mat-icon>
         </button>

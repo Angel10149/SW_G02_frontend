@@ -18,6 +18,7 @@ import { TipoRiesgoService } from '../../../services/tipoRiesgo.service';
 import { Usuario } from '../../../model/usuario';
 import { UsuarioService } from '../../../services/usuario.service';
 import { AuthService } from '../../../services/auth.service';
+import { PATRON_CON_LETRA, mensajeError, noBlank } from '../../../util/validadores';
 
 @Component({
   imports: [
@@ -49,7 +50,7 @@ export class AlertaEditComponent {
     tipoRiesgo: new FormControl<any>(null, [ Validators.required ]),
     usuario: new FormControl<any>(null, [ Validators.required ]),
     nivel: new FormControl<any>(null, [ Validators.required ]),
-    descripcion: new FormControl<string>('', [ Validators.required, Validators.minLength(5), Validators.maxLength(120) ]),
+    descripcion: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(5), Validators.maxLength(500), Validators.pattern(PATRON_CON_LETRA) ]),
     fechaEmision: new FormControl<string>({ value: this.ahora(), disabled: true }, [ Validators.required ]),
     enabled: new FormControl<boolean>(true),
   }));
@@ -110,12 +111,16 @@ export class AlertaEditComponent {
     return d.toISOString().substring(0, 16);
   }
 
+  // Evita el doble envío: mientras se guarda no se acepta otro clic
+  protected readonly $guardando = signal(false);
+
   operate() {
     const form = this.$form();
     const isEdit = this.$isEdit();
     const id = this.$id();
 
-    if (form.invalid) return;
+    if (form.invalid || this.$guardando()) return;
+    this.$guardando.set(true);
 
     const body: any = form.getRawValue();
     if (!isEdit) {
@@ -134,7 +139,10 @@ export class AlertaEditComponent {
     )
     .subscribe({
       next: () => this.router.navigate(['/pages/alerta']),
-      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+      error: (err) => {
+        this.$guardando.set(false);
+        this.service.setMessageChange(mensajeError(err));
+      }
     });
   }
 }

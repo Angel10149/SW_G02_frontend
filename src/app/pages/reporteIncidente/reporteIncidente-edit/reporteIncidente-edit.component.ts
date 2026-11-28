@@ -12,6 +12,7 @@ import { ReporteIncidente } from '../../../model/reporteIncidente';
 import { ReporteIncidenteService } from '../../../services/reporteIncidente.service';
 import { ZonaRiesgo } from '../../../model/zonaRiesgo';
 import { ZonaRiesgoService } from '../../../services/zonaRiesgo.service';
+import { PATRON_CON_LETRA, PATRON_DOCUMENTO, PATRON_NOMBRE, PATRON_TELEFONO, mensajeError, noBlank } from '../../../util/validadores';
 
 @Component({
   imports: [
@@ -36,11 +37,11 @@ export class ReporteIncidenteEditComponent {
   protected $form = signal(new FormGroup({
     id: new FormControl<number | null>(null),
     zona: new FormControl<any>(null, [ Validators.required ]),
-    nombreCiudadano: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(80) ]),
-    apellidoCiudadano: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(80) ]),
-    documentoCiudadano: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern('^[0-9A-Za-z]+$') ]),
-    telefonoCiudadano: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern('^[0-9+ ]+$') ]),
-    descripcion: new FormControl<string>('', [ Validators.required, Validators.minLength(5), Validators.maxLength(500) ]),
+    nombreCiudadano: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(PATRON_NOMBRE) ]),
+    apellidoCiudadano: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(PATRON_NOMBRE) ]),
+    documentoCiudadano: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern(PATRON_DOCUMENTO) ]),
+    telefonoCiudadano: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern(PATRON_TELEFONO) ]),
+    descripcion: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(5), Validators.maxLength(500), Validators.pattern(PATRON_CON_LETRA) ]),
     fecha: new FormControl<string>({ value: this.ahora(), disabled: true }, [ Validators.required ]),
     estado: new FormControl<string>('PENDIENTE', [ Validators.required ]),
   }));
@@ -78,12 +79,16 @@ export class ReporteIncidenteEditComponent {
     return d.toISOString().substring(0, 16);
   }
 
+  // Evita el doble envío: mientras se guarda no se acepta otro clic
+  protected readonly $guardando = signal(false);
+
   operate() {
     const form = this.$form();
     const isEdit = this.$isEdit();
     const id = this.$id();
 
-    if (form.invalid) return;
+    if (form.invalid || this.$guardando()) return;
+    this.$guardando.set(true);
 
     const body: any = form.getRawValue();
     if (!isEdit) {
@@ -102,7 +107,10 @@ export class ReporteIncidenteEditComponent {
     )
     .subscribe({
       next: () => this.router.navigate(['/pages/reporteIncidente']),
-      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+      error: (err) => {
+        this.$guardando.set(false);
+        this.service.setMessageChange(mensajeError(err));
+      }
     });
   }
 }
