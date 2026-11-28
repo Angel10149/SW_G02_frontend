@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -19,6 +19,7 @@ import { AuthService } from '../../services/auth.service';
 import { PuntoAyudaService } from '../../services/puntoAyuda.service';
 import { ReporteIncidenteService } from '../../services/reporteIncidente.service';
 import { ZonaRiesgoService } from '../../services/zonaRiesgo.service';
+import { PATRON_CON_LETRA, PATRON_DOCUMENTO, PATRON_NOMBRE, PATRON_TELEFONO, mensajeError, noBlank } from '../../util/validadores';
 
 @Component({
   imports: [
@@ -64,11 +65,11 @@ export class CiudadanoComponent {
 
   protected form = new FormGroup({
     zona: new FormControl<any>(null, [ Validators.required ]),
-    nombreCiudadano: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(80) ]),
-    apellidoCiudadano: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(80) ]),
-    documentoCiudadano: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern('^[0-9A-Za-z]+$') ]),
-    telefonoCiudadano: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern('^[0-9+ ]+$') ]),
-    descripcion: new FormControl<string>('', [ Validators.required, Validators.minLength(5), Validators.maxLength(500) ]),
+    nombreCiudadano: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(PATRON_NOMBRE) ]),
+    apellidoCiudadano: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(PATRON_NOMBRE) ]),
+    documentoCiudadano: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern(PATRON_DOCUMENTO) ]),
+    telefonoCiudadano: new FormControl<string>('', [ Validators.maxLength(20), Validators.pattern(PATRON_TELEFONO) ]),
+    descripcion: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(5), Validators.maxLength(500), Validators.pattern(PATRON_CON_LETRA) ]),
   });
 
   protected readonly cmp_zona = (a: any, b: any) => a && b ? a.idZona === b.idZona : a === b;
@@ -83,11 +84,16 @@ export class CiudadanoComponent {
     return 'nv-' + (a.nivel?.codigo ?? '').toLowerCase();
   }
 
+  // Evita el doble envío: mientras se envía no se acepta otro clic
+  protected readonly $enviando = signal(false);
+
   enviar() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
+    if (this.$enviando()) return;
+    this.$enviando.set(true);
 
     const body: any = {
       ...this.form.getRawValue(),
@@ -98,12 +104,16 @@ export class CiudadanoComponent {
 
     this.svcReporte.save(body).subscribe({
       next: () => {
+        this.$enviando.set(false);
         this.form.reset();
         this.snackBar.open('Reporte enviado. Gracias por avisar', 'OK',
           { duration: 3500, horizontalPosition: 'right', verticalPosition: 'top' });
       },
-      error: () => this.snackBar.open('No se pudo enviar el reporte. Intente de nuevo', 'OK',
-        { duration: 3500, horizontalPosition: 'right', verticalPosition: 'top' }),
+      error: (err) => {
+        this.$enviando.set(false);
+        this.snackBar.open(mensajeError(err, 'No se pudo enviar el reporte. Intente de nuevo'), 'OK',
+          { duration: 3500, horizontalPosition: 'right', verticalPosition: 'top' });
+      },
     });
   }
 

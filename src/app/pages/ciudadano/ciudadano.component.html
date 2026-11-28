@@ -107,6 +107,7 @@
           <input matInput formControlName="nombreCiudadano">
           @if (err('nombreCiudadano', 'required')) { <small class="invalid">Campo obligatorio</small> }
           @if (err('nombreCiudadano', 'minlength')) { <small class="invalid">Mínimo 2 caracteres</small> }
+          @if (err('nombreCiudadano', 'pattern')) { <small class="invalid">Solo letras</small> }
         </mat-form-field>
 
         <mat-form-field>
@@ -114,6 +115,7 @@
           <input matInput formControlName="apellidoCiudadano">
           @if (err('apellidoCiudadano', 'required')) { <small class="invalid">Campo obligatorio</small> }
           @if (err('apellidoCiudadano', 'minlength')) { <small class="invalid">Mínimo 2 caracteres</small> }
+          @if (err('apellidoCiudadano', 'pattern')) { <small class="invalid">Solo letras</small> }
         </mat-form-field>
       </div>
 
@@ -121,13 +123,13 @@
         <mat-form-field>
           <mat-label>Documento</mat-label>
           <input matInput formControlName="documentoCiudadano">
-          @if (err('documentoCiudadano', 'pattern')) { <small class="invalid">Solo letras y números</small> }
+          @if (err('documentoCiudadano', 'pattern')) { <small class="invalid">DNI de 8 dígitos o CE de 9 a 12 caracteres</small> }
         </mat-form-field>
 
         <mat-form-field>
           <mat-label>Teléfono</mat-label>
           <input matInput formControlName="telefonoCiudadano">
-          @if (err('telefonoCiudadano', 'pattern')) { <small class="invalid">Solo números, espacios o +</small> }
+          @if (err('telefonoCiudadano', 'pattern')) { <small class="invalid">Solo números o símbolos válidos (+, -, espacios)</small> }
         </mat-form-field>
       </div>
 
@@ -137,9 +139,10 @@
         @if (err('descripcion', 'required')) { <small class="invalid">Campo obligatorio</small> }
         @if (err('descripcion', 'minlength')) { <small class="invalid">Mínimo 5 caracteres</small> }
         @if (err('descripcion', 'maxlength')) { <small class="invalid">Máximo 500 caracteres</small> }
+        @if (err('descripcion', 'pattern')) { <small class="invalid">Debe contener letras</small> }
       </mat-form-field>
 
-      <button mat-flat-button type="submit">
+      <button mat-flat-button type="submit" [disabled]="$enviando()">
         <span>Enviar reporte</span>
         <mat-icon>send</mat-icon>
       </button>

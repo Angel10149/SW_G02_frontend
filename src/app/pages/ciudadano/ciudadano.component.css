@@ -57,6 +57,8 @@
 }
 
 .alert-card {
+  /* Corta palabras muy largas (título y texto) para que no se salgan de la tarjeta */
+  overflow-wrap: anywhere;
   background: #fff;
   border-radius: 12px;
   padding: 14px 16px;

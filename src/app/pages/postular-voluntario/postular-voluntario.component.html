@@ -22,6 +22,7 @@
             <input matInput formControlName="nombre" autocomplete="given-name">
             @if (err('nombre', 'required')) { <small class="invalid">Campo obligatorio</small> }
             @if (err('nombre', 'minlength')) { <small class="invalid">Mínimo 2 caracteres</small> }
+            @if (err('nombre', 'pattern')) { <small class="invalid">Solo letras</small> }
           </mat-form-field>
 
           <mat-form-field>
@@ -29,6 +30,7 @@
             <input matInput formControlName="apellido" autocomplete="family-name">
             @if (err('apellido', 'required')) { <small class="invalid">Campo obligatorio</small> }
             @if (err('apellido', 'minlength')) { <small class="invalid">Mínimo 2 caracteres</small> }
+            @if (err('apellido', 'pattern')) { <small class="invalid">Solo letras</small> }
           </mat-form-field>
         </div>
 
@@ -63,6 +65,7 @@
             @if (err('especialidadOtra', 'required')) { <small class="invalid">Indícanos en qué podrías ayudar</small> }
             @if (err('especialidadOtra', 'minlength')) { <small class="invalid">Mínimo 3 caracteres</small> }
             @if (err('especialidadOtra', 'maxlength')) { <small class="invalid">Máximo 80 caracteres</small> }
+            @if (err('especialidadOtra', 'pattern')) { <small class="invalid">Debe contener letras</small> }
           </mat-form-field>
         }
 
@@ -71,6 +74,7 @@
           <input matInput formControlName="ubicacion" placeholder="Ej. Cajamarca - Sector San Sebastián">
           @if (err('ubicacion', 'required')) { <small class="invalid">Campo obligatorio</small> }
           @if (err('ubicacion', 'maxlength')) { <small class="invalid">Máximo 120 caracteres</small> }
+          @if (err('ubicacion', 'pattern')) { <small class="invalid">Debe contener letras</small> }
         </mat-form-field>
 
         <div class="check-row">

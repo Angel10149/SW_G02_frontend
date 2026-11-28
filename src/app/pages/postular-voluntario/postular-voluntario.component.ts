@@ -9,6 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { VoluntarioService } from '../../services/voluntario.service';
+import { PATRON_CON_LETRA, PATRON_NOMBRE, PATRON_TELEFONO, noBlank } from '../../util/validadores';
 
 @Component({
   imports: [
@@ -47,13 +48,13 @@ export class PostularVoluntarioComponent {
   protected readonly $error = signal('');
 
   protected form = new FormGroup({
-    nombre: new FormControl<string>('', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]),
-    apellido: new FormControl<string>('', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]),
+    nombre: new FormControl<string>('', [Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(PATRON_NOMBRE)]),
+    apellido: new FormControl<string>('', [Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(PATRON_NOMBRE)]),
     documento: new FormControl<string>('', [Validators.pattern('^([0-9]{8}|[A-Za-z0-9]{9,12})$')]),
-    telefono: new FormControl<string>('', [Validators.maxLength(20), Validators.pattern('^[0-9+()\\-\\s]*$')]),
+    telefono: new FormControl<string>('', [Validators.maxLength(20), Validators.pattern(PATRON_TELEFONO)]),
     especialidadSelect: new FormControl<string>('', [Validators.required]),
     especialidadOtra: new FormControl<string>('', [Validators.maxLength(80)]),
-    ubicacion: new FormControl<string>('', [Validators.required, Validators.maxLength(120)]),
+    ubicacion: new FormControl<string>('', [Validators.required, noBlank, Validators.maxLength(120), Validators.pattern(PATRON_CON_LETRA)]),
     mayorEdad: new FormControl<boolean>(false, [Validators.requiredTrue]),
   });
 
@@ -69,7 +70,7 @@ export class PostularVoluntarioComponent {
   protected onEspecialidadChange() {
     const ctrl = this.form.controls.especialidadOtra;
     if (this.esOtraEspecialidad) {
-      ctrl.setValidators([Validators.required, Validators.minLength(3), Validators.maxLength(80)]);
+      ctrl.setValidators([Validators.required, noBlank, Validators.minLength(3), Validators.maxLength(80), Validators.pattern(PATRON_CON_LETRA)]);
     } else {
       ctrl.setValidators([Validators.maxLength(80)]);
       ctrl.setValue('');
