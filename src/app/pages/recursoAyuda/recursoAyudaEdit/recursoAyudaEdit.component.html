@@ -33,6 +33,9 @@
         @if (err('nombre', 'maxlength')) {
             <small class="invalid">Máximo 100 caracteres</small>
         }
+        @if (err('nombre', 'pattern')) {
+            <small class="invalid">Debe contener letras</small>
+        }
     </mat-form-field>
 
     <mat-form-field>
@@ -43,6 +46,12 @@
         }
         @if (err('cantidad', 'min')) {
             <small class="invalid">El valor mínimo es 0</small>
+        }
+        @if (err('cantidad', 'max')) {
+            <small class="invalid">El valor máximo es 1000000</small>
+        }
+        @if (err('cantidad', 'pattern')) {
+            <small class="invalid">Solo números enteros</small>
         }
     </mat-form-field>
 
@@ -58,7 +67,7 @@
     </mat-form-field>
 
     <div class="actions">
-        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid || $guardando()">
             <span>Guardar</span>
             <mat-icon>done</mat-icon>
         </button>

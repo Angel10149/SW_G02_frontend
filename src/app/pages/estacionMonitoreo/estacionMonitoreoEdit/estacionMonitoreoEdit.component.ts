@@ -12,6 +12,7 @@ import { EstacionMonitoreo, Tipo } from '../../../model/estacionMonitoreo';
 import { EstacionMonitoreoService } from '../../../services/estacionMonitoreo.service';
 import { ZonaRiesgo } from '../../../model/zonaRiesgo';
 import { ZonaRiesgoService } from '../../../services/zonaRiesgo.service';
+import { PATRON_CON_LETRA, mensajeError, noBlank } from '../../../util/validadores';
 
 @Component({
   imports: [
@@ -35,7 +36,7 @@ export class EstacionMonitoreoEditComponent {
 
   protected $form = signal(new FormGroup({
     idEstacionMonitoreo: new FormControl<number | null>(null),
-    nombre: new FormControl<string>('', [ Validators.required, Validators.minLength(3), Validators.maxLength(120) ]),
+    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(3), Validators.maxLength(120), Validators.pattern(PATRON_CON_LETRA) ]),
     tipo: new FormControl<any>(null, [ Validators.required ]),
     zonaRiesgo: new FormControl<any>(null, [ Validators.required ]),
   }));
@@ -72,12 +73,16 @@ export class EstacionMonitoreoEditComponent {
     return !!(c?.errors?.[code] && c.touched);
   }
 
+  // Evita el doble envío: mientras se guarda no se acepta otro clic
+  protected readonly $guardando = signal(false);
+
   operate() {
     const form = this.$form();
     const isEdit = this.$isEdit();
     const id = this.$id();
 
-    if (form.invalid) return;
+    if (form.invalid || this.$guardando()) return;
+    this.$guardando.set(true);
 
     const obj = form.getRawValue() as unknown as EstacionMonitoreo;
 
@@ -90,7 +95,10 @@ export class EstacionMonitoreoEditComponent {
     )
     .subscribe({
       next: () => this.router.navigate(['/pages/estacionMonitoreo']),
-      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+      error: (err) => {
+        this.$guardando.set(false);
+        this.service.setMessageChange(mensajeError(err));
+      }
     });
   }
 }

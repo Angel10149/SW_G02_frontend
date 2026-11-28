@@ -27,6 +27,12 @@
         @if (err('valor', 'required')) {
             <small class="invalid">Campo obligatorio</small>
         }
+        @if (err('valor', 'min')) {
+            <small class="invalid">El valor mínimo es -1000</small>
+        }
+        @if (err('valor', 'max')) {
+            <small class="invalid">El valor máximo es 100000</small>
+        }
     </mat-form-field>
 
     <mat-form-field>
@@ -50,7 +56,7 @@
     </div>
 
     <div class="actions">
-        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid || $guardando()">
             <span>Guardar</span>
             <mat-icon>done</mat-icon>
         </button>

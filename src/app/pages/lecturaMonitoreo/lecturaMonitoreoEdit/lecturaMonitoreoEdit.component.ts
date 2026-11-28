@@ -13,6 +13,7 @@ import { LecturaMonitoreo } from '../../../model/lecturaMonitoreo';
 import { LecturaMonitoreoService } from '../../../services/lecturaMonitoreo.service';
 import { EstacionMonitoreo } from '../../../model/estacionMonitoreo';
 import { EstacionMonitoreoService } from '../../../services/estacionMonitoreo.service';
+import { mensajeError, noBlank } from '../../../util/validadores';
 
 @Component({
   imports: [
@@ -38,8 +39,8 @@ export class LecturaMonitoreoEditComponent {
   protected $form = signal(new FormGroup({
     idEstacion: new FormControl<number | null>(null),
     estacionMonitoreo: new FormControl<any>(null, [ Validators.required ]),
-    valor: new FormControl<number | null>(null, [ Validators.required ]),
-    unidadMedida: new FormControl<string>('', [ Validators.required, Validators.maxLength(30) ]),
+    valor: new FormControl<number | null>(null, [ Validators.required, Validators.min(-1000), Validators.max(100000) ]),
+    unidadMedida: new FormControl<string>('', [ Validators.required, noBlank, Validators.maxLength(30) ]),
     fecha: new FormControl<string>({ value: this.ahora(), disabled: true }, [ Validators.required ]),
     exedeUmbral: new FormControl<boolean>(false),
   }));
@@ -76,12 +77,16 @@ export class LecturaMonitoreoEditComponent {
     return d.toISOString().substring(0, 16);
   }
 
+  // Evita el doble envío: mientras se guarda no se acepta otro clic
+  protected readonly $guardando = signal(false);
+
   operate() {
     const form = this.$form();
     const isEdit = this.$isEdit();
     const id = this.$id();
 
-    if (form.invalid) return;
+    if (form.invalid || this.$guardando()) return;
+    this.$guardando.set(true);
 
     const body: any = form.getRawValue();
     if (!isEdit) {
@@ -100,7 +105,10 @@ export class LecturaMonitoreoEditComponent {
     )
     .subscribe({
       next: () => this.router.navigate(['/pages/lecturaMonitoreo']),
-      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+      error: (err) => {
+        this.$guardando.set(false);
+        this.service.setMessageChange(mensajeError(err));
+      }
     });
   }
 }

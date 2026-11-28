@@ -12,6 +12,7 @@ import { PuntoAyuda, TipoPuntoAyuda } from '../../../model/puntoAyuda';
 import { PuntoAyudaService } from '../../../services/puntoAyuda.service';
 import { ZonaRiesgo } from '../../../model/zonaRiesgo';
 import { ZonaRiesgoService } from '../../../services/zonaRiesgo.service';
+import { PATRON_CON_LETRA, PATRON_ENTERO, mensajeError, noBlank } from '../../../util/validadores';
 
 @Component({
   imports: [
@@ -35,10 +36,10 @@ export class PuntoAyudaEditComponent {
 
   protected $form = signal(new FormGroup({
     idPuntoAyuda: new FormControl<number | null>(null),
-    nombre: new FormControl<string>('', [ Validators.required, Validators.minLength(3), Validators.maxLength(120) ]),
+    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(3), Validators.maxLength(120), Validators.pattern(PATRON_CON_LETRA) ]),
     tipoPuntoAyuda: new FormControl<any>(null, [ Validators.required ]),
-    direccion: new FormControl<string>('', [ Validators.required, Validators.minLength(3), Validators.maxLength(200) ]),
-    capacidad: new FormControl<number | null>(null, [ Validators.required, Validators.min(1) ]),
+    direccion: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(3), Validators.maxLength(200), Validators.pattern(PATRON_CON_LETRA) ]),
+    capacidad: new FormControl<number | null>(null, [ Validators.required, Validators.min(1), Validators.max(100000), Validators.pattern(PATRON_ENTERO) ]),
     zonaRiesgo: new FormControl<any>(null, [ Validators.required ]),
   }));
 
@@ -73,12 +74,16 @@ export class PuntoAyudaEditComponent {
     return !!(c?.errors?.[code] && c.touched);
   }
 
+  // Evita el doble envío: mientras se guarda no se acepta otro clic
+  protected readonly $guardando = signal(false);
+
   operate() {
     const form = this.$form();
     const isEdit = this.$isEdit();
     const id = this.$id();
 
-    if (form.invalid) return;
+    if (form.invalid || this.$guardando()) return;
+    this.$guardando.set(true);
 
     const body: any = form.getRawValue();
 
@@ -93,7 +98,10 @@ export class PuntoAyudaEditComponent {
     )
     .subscribe({
       next: () => this.router.navigate(['/pages/puntoAyuda']),
-      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+      error: (err) => {
+        this.$guardando.set(false);
+        this.service.setMessageChange(mensajeError(err));
+      }
     });
   }
 }

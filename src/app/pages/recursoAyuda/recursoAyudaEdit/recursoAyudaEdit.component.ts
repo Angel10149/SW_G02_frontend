@@ -12,6 +12,7 @@ import { RecursoAyuda } from '../../../model/recursoAyuda';
 import { RecursoAyudaService } from '../../../services/recursoAyuda.service';
 import { PuntoAyuda } from '../../../model/puntoAyuda';
 import { PuntoAyudaService } from '../../../services/puntoAyuda.service';
+import { PATRON_CON_LETRA, PATRON_ENTERO, mensajeError, noBlank } from '../../../util/validadores';
 
 @Component({
   imports: [
@@ -36,9 +37,9 @@ export class RecursoAyudaEditComponent {
   protected $form = signal(new FormGroup({
     idRecursoAyuda: new FormControl<number | null>(null),
     puntoAyuda: new FormControl<any>(null, [ Validators.required ]),
-    nombre: new FormControl<string>('', [ Validators.required, Validators.minLength(2), Validators.maxLength(100) ]),
-    cantidad: new FormControl<number | null>(null, [ Validators.required, Validators.min(0) ]),
-    unidadMedida: new FormControl<string>('', [ Validators.required, Validators.maxLength(20) ]),
+    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(100), Validators.pattern(PATRON_CON_LETRA) ]),
+    cantidad: new FormControl<number | null>(null, [ Validators.required, Validators.min(0), Validators.max(1000000), Validators.pattern(PATRON_ENTERO) ]),
+    unidadMedida: new FormControl<string>('', [ Validators.required, noBlank, Validators.maxLength(20) ]),
   }));
 
   protected readonly $optPuntoAyuda = toSignal(this.svcPuntoAyuda.findAll(), { initialValue: [] as PuntoAyuda[] });
@@ -65,12 +66,16 @@ export class RecursoAyudaEditComponent {
     return !!(c?.errors?.[code] && c.touched);
   }
 
+  // Evita el doble envío: mientras se guarda no se acepta otro clic
+  protected readonly $guardando = signal(false);
+
   operate() {
     const form = this.$form();
     const isEdit = this.$isEdit();
     const id = this.$id();
 
-    if (form.invalid) return;
+    if (form.invalid || this.$guardando()) return;
+    this.$guardando.set(true);
 
     const body: any = form.getRawValue();
     const obj = body as RecursoAyuda;
@@ -84,7 +89,10 @@ export class RecursoAyudaEditComponent {
     )
     .subscribe({
       next: () => this.router.navigate(['/pages/recursoAyuda']),
-      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+      error: (err) => {
+        this.$guardando.set(false);
+        this.service.setMessageChange(mensajeError(err));
+      }
     });
   }
 }

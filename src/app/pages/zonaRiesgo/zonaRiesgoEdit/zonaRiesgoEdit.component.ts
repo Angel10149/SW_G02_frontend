@@ -10,6 +10,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap, tap } from 'rxjs';
 import { NivelRiesgo, ZonaRiesgo } from '../../../model/zonaRiesgo';
 import { ZonaRiesgoService } from '../../../services/zonaRiesgo.service';
+import { PATRON_CON_LETRA, PATRON_ENTERO, mensajeError, noBlank } from '../../../util/validadores';
 
 @Component({
   imports: [
@@ -32,10 +33,10 @@ export class ZonaRiesgoEditComponent {
 
   protected $form = signal(new FormGroup({
     idZona: new FormControl<number | null>(null),
-    nombre: new FormControl<string>('', [ Validators.required, Validators.minLength(3), Validators.maxLength(120) ]),
-    distrito: new FormControl<string>('', [ Validators.required, Validators.minLength(3), Validators.maxLength(100) ]),
+    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(3), Validators.maxLength(120), Validators.pattern(PATRON_CON_LETRA) ]),
+    distrito: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(3), Validators.maxLength(100), Validators.pattern(PATRON_CON_LETRA) ]),
     nivelRiesgo: new FormControl<any>(null, [ Validators.required ]),
-    poblacionEstimada: new FormControl<number | null>(null, [ Validators.min(0) ]),
+    poblacionEstimada: new FormControl<number | null>(null, [ Validators.min(0), Validators.max(10000000), Validators.pattern(PATRON_ENTERO) ]),
     latitud: new FormControl<number | null>(null, [ Validators.min(-90), Validators.max(90) ]),
     longitud: new FormControl<number | null>(null, [ Validators.min(-180), Validators.max(180) ]),
   }));
@@ -69,12 +70,16 @@ export class ZonaRiesgoEditComponent {
     return !!(c?.errors?.[code] && c.touched);
   }
 
+  // Evita el doble envío: mientras se guarda no se acepta otro clic
+  protected readonly $guardando = signal(false);
+
   operate() {
     const form = this.$form();
     const isEdit = this.$isEdit();
     const id = this.$id();
 
-    if (form.invalid) return;
+    if (form.invalid || this.$guardando()) return;
+    this.$guardando.set(true);
 
     const obj = form.getRawValue() as unknown as ZonaRiesgo;
 
@@ -87,7 +92,10 @@ export class ZonaRiesgoEditComponent {
     )
     .subscribe({
       next: () => this.router.navigate(['/pages/zonaRiesgo']),
-      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+      error: (err) => {
+        this.$guardando.set(false);
+        this.service.setMessageChange(mensajeError(err));
+      }
     });
   }
 }

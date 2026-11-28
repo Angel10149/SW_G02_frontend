@@ -9,6 +9,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { switchMap, tap } from 'rxjs';
 import { TipoRiesgo } from '../../../model/tipoRiesgo';
 import { TipoRiesgoService } from '../../../services/tipoRiesgo.service';
+import { PATRON_CON_LETRA, mensajeError, noBlank } from '../../../util/validadores';
 
 
 @Component({
@@ -31,7 +32,7 @@ export class TipoRiesgoEditComponent {
 
   protected $form = signal(new FormGroup({
     id: new FormControl<number | null>(null),
-    nombre: new FormControl<string>('', [ Validators.required, Validators.minLength(3), Validators.maxLength(80) ]),
+    nombre: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(3), Validators.maxLength(80), Validators.pattern(PATRON_CON_LETRA) ]),
     descripcion: new FormControl<string>('', [ Validators.maxLength(255) ]),
   }));
 
@@ -59,12 +60,16 @@ export class TipoRiesgoEditComponent {
     return !!(c?.errors?.[code] && c.touched);
   }
 
+  // Evita el doble envío: mientras se guarda no se acepta otro clic
+  protected readonly $guardando = signal(false);
+
   operate() {
     const form = this.$form();
     const isEdit = this.$isEdit();
     const id = this.$id();
 
-    if (form.invalid) return;
+    if (form.invalid || this.$guardando()) return;
+    this.$guardando.set(true);
 
     const body: any = form.getRawValue();
 
@@ -79,7 +84,10 @@ export class TipoRiesgoEditComponent {
     )
     .subscribe({
       next: () => this.router.navigate(['/pages/tipoRiesgo']),
-      error: () => this.service.setMessageChange('No se pudo guardar. Revise los datos e intente de nuevo')
+      error: (err) => {
+        this.$guardando.set(false);
+        this.service.setMessageChange(mensajeError(err));
+      }
     });
   }
 }

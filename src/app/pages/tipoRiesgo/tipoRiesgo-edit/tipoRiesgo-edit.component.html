@@ -21,6 +21,9 @@
         @if (err('nombre', 'maxlength')) {
             <small class="invalid">Máximo 80 caracteres</small>
         }
+        @if (err('nombre', 'pattern')) {
+            <small class="invalid">Debe contener letras</small>
+        }
     </mat-form-field>
 
     <mat-form-field>
@@ -32,7 +35,7 @@
     </mat-form-field>
 
     <div class="actions">
-        <button mat-flat-button type="submit" [disabled]="frm.invalid">
+        <button mat-flat-button type="submit" [disabled]="frm.invalid || $guardando()">
             <span>Guardar</span>
             <mat-icon>done</mat-icon>
         </button>
