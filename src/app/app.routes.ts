@@ -7,6 +7,7 @@ import { AuditoriaComponent } from './pages/auditoria/auditoria.component';
 import { BrigadaComponent } from './pages/brigada/brigada.component';
 import { BrigadaEditComponent } from './pages/brigada/brigada-edit/brigada-edit.component';
 import { CiudadanoComponent } from './pages/ciudadano/ciudadano.component';
+import { ComoFuncionaComponent } from './pages/como-funciona/como-funciona.component';
 import { EstacionMonitoreoComponent } from './pages/estacionMonitoreo/estacionMonitoreo.component';
 import { EstacionMonitoreoEditComponent } from './pages/estacionMonitoreo/estacionMonitoreoEdit/estacionMonitoreoEdit.component';
 import { InicioComponent } from './pages/inicio/inicio.component';
@@ -39,6 +40,11 @@ export const routes: Routes = [
   {
     path: 'ciudadano',
     component: CiudadanoComponent,
+  },
+  {
+    // Pública: explica los procesos; se abre desde el portal y desde el panel
+    path: 'como-funciona',
+    component: ComoFuncionaComponent,
   },
   {
     path: 'postular-voluntario',

@@ -1,0 +1,96 @@
+<mat-toolbar class="top">
+  <img src="logo.svg" class="brand-logo" alt="">
+  <span class="brand">EMERGENCIAPP</span>
+  <span class="brand-sub">Cómo funciona</span>
+  <span class="spacer"></span>
+  <button mat-button routerLink="/ciudadano">
+    <mat-icon>public</mat-icon>
+    Portal ciudadano
+  </button>
+  @if (auth.$isLogged()) {
+    <button mat-button routerLink="/pages/inicio">
+      <mat-icon>dashboard</mat-icon>
+      Ir al panel
+    </button>
+  } @else {
+    <button mat-button routerLink="/login">
+      <mat-icon>login</mat-icon>
+      Iniciar sesión
+    </button>
+  }
+</mat-toolbar>
+
+<main class="wrap">
+  <div class="page-head">
+    <mat-icon class="page-icon">account_tree</mat-icon>
+    <div>
+      <h2>Cómo funciona EmergenciApp</h2>
+      <p>Los procesos de gestión de emergencias por El Niño Costero: quién participa, qué hace en cada paso y quién puede ver los datos.</p>
+    </div>
+  </div>
+
+  <div class="actores">
+    <div><mat-icon>person</mat-icon><strong>Ciudadano</strong><span>Usa el portal sin cuenta: ve alertas, reporta incidentes y se postula como voluntario.</span></div>
+    <div><mat-icon>support_agent</mat-icon><strong>Operador de Defensa Civil</strong><span>Entra al panel: atiende reportes, emite alertas y evalúa voluntarios.</span></div>
+    <div><mat-icon>admin_panel_settings</mat-icon><strong>Administrador</strong><span>Todo lo del operador, más usuarios y auditoría.</span></div>
+  </div>
+
+  <nav class="indice" aria-label="Procesos">
+    @for (p of procesos; track p.id) {
+      <button mat-stroked-button type="button" [class.activo]="$abierto() === p.id" (click)="$abierto.set(p.id)">
+        <mat-icon>{{ p.icono }}</mat-icon>
+        <span>{{ p.titulo }}</span>
+      </button>
+    }
+  </nav>
+
+  @for (p of procesos; track p.id) {
+    @if ($abierto() === p.id) {
+      <section class="proceso">
+        <h3><mat-icon>{{ p.icono }}</mat-icon> {{ p.titulo }}</h3>
+        <p class="objetivo"><strong>Para qué sirve:</strong> {{ p.objetivo }}</p>
+
+        <ol class="flujo">
+          @for (s of p.pasos; track $index) {
+            <li>
+              <span class="actor actor-{{ s.actor.toLowerCase() }}">{{ s.actor }}</span>
+              <p>{{ s.accion }}</p>
+              <small>
+                <mat-icon>web</mat-icon>
+                @if (s.ruta) {
+                  <a [routerLink]="s.ruta">{{ s.pantalla }}</a>
+                } @else {
+                  {{ s.pantalla }}
+                }
+              </small>
+            </li>
+          }
+        </ol>
+
+        <p class="datos"><mat-icon>lock</mat-icon> <span><strong>Quién accede a los datos:</strong> {{ p.datos }}</span></p>
+      </section>
+    }
+  }
+
+  <section class="proceso">
+    <h3><mat-icon>shield</mat-icon> Quién puede ver cada dato</h3>
+    <div class="tabla">
+      <table>
+        <thead>
+          <tr><th>Dato</th><th>Ciudadano</th><th>Operador</th><th>Administrador</th></tr>
+        </thead>
+        <tbody>
+          @for (a of accesos; track a.dato) {
+            <tr>
+              <td>{{ a.dato }}</td>
+              <td [class.no]="a.ciudadano === 'No'">{{ a.ciudadano }}</td>
+              <td [class.no]="a.operador === 'No'">{{ a.operador }}</td>
+              <td>{{ a.admin }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="datos"><mat-icon>verified_user</mat-icon> <span>Los datos personales se tratan solo para la atención de emergencias, conforme a la Ley N.° 29733 de Protección de Datos Personales.</span></p>
+  </section>
+</main>
