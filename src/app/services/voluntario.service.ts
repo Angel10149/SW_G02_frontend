@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { Voluntario } from '../model/voluntario';
+import { SeguimientoPostulacion, Voluntario } from '../model/voluntario';
 
 @Injectable({
   providedIn: 'root',
@@ -45,6 +45,11 @@ export class VoluntarioService {
 
   rechazar(id: number, observacion: string){
     return this.http.put<Voluntario>(`${this.url}/${id}/rechazar`, { observacion });
+  }
+
+  // Consulta pública del ciudadano con su número de postulación
+  seguimiento(id: number){
+    return this.http.get<SeguimientoPostulacion>(`${this.url}/seguimiento/${id}`);
   }
 
   delete(id: number){

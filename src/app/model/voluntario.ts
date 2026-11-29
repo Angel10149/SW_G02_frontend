@@ -16,3 +16,12 @@ export class Voluntario {
     fechaEvaluacion?: string | null;
     observacionEvaluacion?: string | null;
 }
+
+// Lo que ve el ciudadano al consultar su postulación
+export interface SeguimientoPostulacion {
+    id: number;
+    estado: 'POSTULADO' | 'APROBADO' | 'RECHAZADO';
+    brigada: string | null;
+    zonaBrigada: string | null;
+    fechaEvaluacion: string | null;
+}

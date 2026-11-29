@@ -8,13 +8,16 @@
       <div class="success-box">
         <mat-icon>check_circle</mat-icon>
         <h3>¡Postulación registrada!</h3>
+        @if ($numero()) {
+          <p><strong>Tu número de postulación es {{ $numero() }}.</strong> Guárdalo para consultar abajo si te aprobaron.</p>
+        }
         <p>Gracias por tu solidaridad. Esto es lo que sigue:</p>
         <ol class="proceso">
           <li class="hecho"><strong>Postulado.</strong> Tus datos ya están registrados.</li>
-          <li><strong>Revisión.</strong> Un operador de Defensa Civil revisa tu especialidad y ubicación.</li>
+          <li><strong>Revisión.</strong> El administrador de Defensa Civil revisa tu especialidad y ubicación.</li>
           <li><strong>Asignación.</strong> Si se aprueba, te asignan a una brigada de tu zona y te contactan por teléfono.</li>
         </ol>
-        <p class="nota-datos">Solo el personal de Defensa Civil del panel puede ver tus datos, y los usa únicamente para coordinar la atención de emergencias (Ley N.° 29733).</p>
+        <p class="nota-datos">Solo el administrador de Defensa Civil puede ver tus datos, y los usa únicamente para coordinar la atención de emergencias (Ley N.° 29733).</p>
         <div class="success-actions">
           <button mat-flat-button type="button" routerLink="/login">Volver al inicio de sesión</button>
           <button mat-stroked-button type="button" (click)="nuevoRegistro()">Registrar otro voluntario</button>
@@ -107,6 +110,41 @@
         </p>
       </form>
     }
+
+    <section class="consulta">
+      <h3>Consultar mi postulación</h3>
+      <form class="consulta-form" (submit)="$event.preventDefault(); consultar()">
+        <mat-form-field>
+          <mat-label>Número de postulación</mat-label>
+          <input matInput type="number" min="1" [formControl]="numeroConsulta">
+          @if (numeroConsulta.touched && numeroConsulta.invalid) {
+            <small class="invalid">Escriba un número válido</small>
+          }
+        </mat-form-field>
+        <button mat-stroked-button type="submit" [disabled]="$consultando()">
+          <mat-icon>search</mat-icon>
+          <span>Consultar</span>
+        </button>
+      </form>
+      @if ($errorConsulta()) {
+        <p class="invalid">{{ $errorConsulta() }}</p>
+      }
+      @if ($seguimiento(); as s) {
+        <div class="resultado estado-{{ s.estado }}">
+          @switch (s.estado) {
+            @case ('APROBADO') {
+              <strong>Aprobado.</strong> Fuiste asignado a la {{ s.brigada }}{{ s.zonaBrigada ? ' (' + s.zonaBrigada + ')' : '' }}. Defensa Civil te contactará por teléfono.
+            }
+            @case ('RECHAZADO') {
+              <strong>No aprobado.</strong> Esta vez tu postulación no fue aceptada. Puedes volver a postular más adelante.
+            }
+            @default {
+              <strong>Por revisar.</strong> Tu postulación todavía está en revisión.
+            }
+          }
+        </div>
+      }
+    </section>
 
     <div class="vol-links">
       <a class="vol-link" routerLink="/login">

@@ -92,6 +92,9 @@
     </div>
 
     <form [formGroup]="form" (submit)="enviar()" class="report-form">
+      @if ($opt_zona().length === 0) {
+        <p class="empty">Por ahora no hay zonas habilitadas para reportar. Si es una emergencia, llama al 116 (Bomberos) o al 105 (Policía).</p>
+      }
 
       <mat-form-field>
         <mat-label>Zona <span class="req">*</span></mat-label>
@@ -217,6 +220,18 @@
             </li>
           }
         </ul>
+        @if (s.brigada) {
+          <p class="alertas-emitidas">
+            <mat-icon>groups</mat-icon>
+            Defensa Civil envió a la {{ s.brigada }} a verificar tu reporte.
+          </p>
+        }
+        @if (s.puntoAyuda) {
+          <p class="alertas-emitidas">
+            <mat-icon>night_shelter</mat-icon>
+            Los afectados fueron derivados a {{ s.puntoAyuda.nombre }} ({{ s.puntoAyuda.direccion }}).
+          </p>
+        }
         @if (s.alertas.length > 0) {
           <p class="alertas-emitidas">
             <mat-icon>crisis_alert</mat-icon>

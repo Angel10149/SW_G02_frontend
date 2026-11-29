@@ -171,3 +171,35 @@ h2 {
   font-size: 12px;
   opacity: .8;
 }
+
+/* Consulta de la postulación por número */
+.consulta {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, .1);
+}
+
+.consulta h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.consulta-form {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.consulta-form mat-form-field {
+  flex: 1;
+}
+
+.consulta-form button {
+  margin-top: 8px;
+}
+
+.resultado {
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 14px;
+}

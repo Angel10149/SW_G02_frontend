@@ -10,6 +10,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { VoluntarioService } from '../../services/voluntario.service';
 import { PATRON_CON_LETRA, PATRON_NOMBRE, PATRON_TELEFONO, noBlank } from '../../util/validadores';
+import { SeguimientoPostulacion } from '../../model/voluntario';
 
 @Component({
   imports: [
@@ -46,6 +47,34 @@ export class PostularVoluntarioComponent {
   protected readonly $enviando = signal(false);
   protected readonly $registrado = signal(false);
   protected readonly $error = signal('');
+
+  // Número que recibe el ciudadano al postularse; con él consulta si lo aprobaron
+  protected readonly $numero = signal<number | null>(null);
+  protected readonly numeroConsulta = new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.pattern(/^[0-9]+$/)]);
+  protected readonly $seguimiento = signal<SeguimientoPostulacion | null>(null);
+  protected readonly $errorConsulta = signal('');
+  protected readonly $consultando = signal(false);
+
+  protected consultar(id?: number) {
+    if (id) this.numeroConsulta.setValue(id);
+    this.numeroConsulta.markAsTouched();
+    if (this.numeroConsulta.invalid || this.$consultando()) return;
+    this.$consultando.set(true);
+    this.$errorConsulta.set('');
+    this.svcVoluntario.seguimiento(Number(this.numeroConsulta.value)).subscribe({
+      next: s => {
+        this.$consultando.set(false);
+        this.$seguimiento.set(s);
+      },
+      error: e => {
+        this.$consultando.set(false);
+        this.$seguimiento.set(null);
+        this.$errorConsulta.set(e?.status === 404
+          ? 'No existe una postulación con ese número'
+          : 'No se pudo consultar. Intente nuevamente.');
+      },
+    });
+  }
 
   protected form = new FormGroup({
     nombre: new FormControl<string>('', [Validators.required, noBlank, Validators.minLength(2), Validators.maxLength(80), Validators.pattern(PATRON_NOMBRE)]),
@@ -110,8 +139,9 @@ export class PostularVoluntarioComponent {
     };
 
     this.svcVoluntario.postular(body).subscribe({
-      next: () => {
+      next: (v) => {
         this.$enviando.set(false);
+        this.$numero.set(v?.id ?? null);
         this.$registrado.set(true);
         this.form.reset({ mayorEdad: false });
         this.snackBar.open('¡Registro enviado con éxito! Gracias por sumarte como voluntario', 'OK', {

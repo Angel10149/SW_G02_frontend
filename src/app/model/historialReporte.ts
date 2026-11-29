@@ -16,6 +16,8 @@ export interface SeguimientoReporte {
   estado: string;
   pasos: { estado: string; observacion: string; fecha: string }[];
   alertas: { idAlerta: number; nivel: string; codigoNivel: string; vigente: boolean; fechaEmision: string }[];
+  brigada: string | null;
+  puntoAyuda: { nombre: string; direccion: string } | null;
 }
 
 // Etiquetas y orden de los estados del reporte, compartidos por el panel y el portal
