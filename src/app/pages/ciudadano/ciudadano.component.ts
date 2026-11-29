@@ -12,6 +12,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { Alerta } from '../../model/alerta';
+import { SeguimientoReporte, etiquetaEstadoReporte } from '../../model/historialReporte';
 import { PuntoAyuda } from '../../model/puntoAyuda';
 import { ZonaRiesgo } from '../../model/zonaRiesgo';
 import { AlertaService } from '../../services/alerta.service';
@@ -87,6 +88,37 @@ export class CiudadanoComponent {
   // Evita el doble envío: mientras se envía no se acepta otro clic
   protected readonly $enviando = signal(false);
 
+  // Número del último reporte enviado: el ciudadano lo usa para hacer seguimiento
+  protected readonly $ultimoReporte = signal<number | null>(null);
+
+  // Seguimiento del reporte por número
+  protected readonly numeroReporte = new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.pattern(/^[0-9]+$/)]);
+  protected readonly $seguimiento = signal<SeguimientoReporte | null>(null);
+  protected readonly $errorSeguimiento = signal('');
+  protected readonly $consultando = signal(false);
+  protected readonly etiquetaEstado = etiquetaEstadoReporte;
+
+  consultar(id?: number) {
+    if (id) this.numeroReporte.setValue(id);
+    this.numeroReporte.markAsTouched();
+    if (this.numeroReporte.invalid || this.$consultando()) return;
+    this.$consultando.set(true);
+    this.$errorSeguimiento.set('');
+    this.svcReporte.seguimiento(Number(this.numeroReporte.value)).subscribe({
+      next: s => {
+        this.$consultando.set(false);
+        this.$seguimiento.set(s);
+      },
+      error: err => {
+        this.$consultando.set(false);
+        this.$seguimiento.set(null);
+        this.$errorSeguimiento.set(err?.status === 404
+          ? 'No existe un reporte con ese número'
+          : mensajeError(err, 'No se pudo consultar el reporte. Intente de nuevo'));
+      },
+    });
+  }
+
   enviar() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -103,9 +135,10 @@ export class CiudadanoComponent {
     };
 
     this.svcReporte.save(body).subscribe({
-      next: () => {
+      next: (res: any) => {
         this.$enviando.set(false);
         this.form.reset();
+        this.$ultimoReporte.set(res?.id ?? null);
         this.snackBar.open('Reporte enviado. Gracias por avisar', 'OK',
           { duration: 3500, horizontalPosition: 'right', verticalPosition: 'top' });
       },

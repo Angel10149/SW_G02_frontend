@@ -3,6 +3,10 @@
   <span class="brand">EMERGENCIAPP</span>
   <span class="brand-sub">El Niño Costero</span>
   <span class="spacer"></span>
+  <button mat-button routerLink="/como-funciona">
+    <mat-icon>account_tree</mat-icon>
+    Cómo funciona
+  </button>
   @if (auth.$isLogged()) {
     <button mat-button routerLink="/pages/inicio">Ir al panel</button>
   } @else {
@@ -142,6 +146,20 @@
         @if (err('descripcion', 'pattern')) { <small class="invalid">Debe contener letras</small> }
       </mat-form-field>
 
+      @if ($ultimoReporte()) {
+        <div class="reporte-ok">
+          <mat-icon>check_circle</mat-icon>
+          <div>
+            <strong>Tu reporte se registró con el número {{ $ultimoReporte() }}.</strong>
+            <p>Guárdalo: con ese número puedes ver en qué va la atención de Defensa Civil.</p>
+            <button mat-stroked-button type="button" (click)="consultar($ultimoReporte()!)">
+              <mat-icon>timeline</mat-icon>
+              <span>Ver seguimiento</span>
+            </button>
+          </div>
+        </div>
+      }
+
       <button mat-flat-button type="submit" [disabled]="$enviando()">
         <span>Enviar reporte</span>
         <mat-icon>send</mat-icon>
@@ -152,5 +170,63 @@
         Los datos personales proporcionados se tratan exclusivamente para la atención de emergencias conforme a la Ley N.° 29733 (Ley de Protección de Datos Personales).
       </p>
     </form>
+  </section>
+
+  <section id="seguimiento">
+    <div class="page-head">
+      <mat-icon class="page-icon">timeline</mat-icon>
+      <div>
+        <h2>Seguimiento de mi reporte</h2>
+        <p>Escribe el número que recibiste al enviar tu reporte.</p>
+      </div>
+    </div>
+
+    <form class="report-form seguimiento-form" (submit)="$event.preventDefault(); consultar()">
+      <mat-form-field>
+        <mat-label>Número de reporte</mat-label>
+        <input matInput type="number" min="1" [formControl]="numeroReporte">
+        @if (numeroReporte.touched && numeroReporte.invalid) {
+          <small class="invalid">Escriba un número de reporte válido</small>
+        }
+      </mat-form-field>
+      <button mat-flat-button type="submit" [disabled]="$consultando()">
+        <span>Consultar</span>
+        <mat-icon>search</mat-icon>
+      </button>
+    </form>
+
+    @if ($errorSeguimiento()) {
+      <div class="empty">{{ $errorSeguimiento() }}</div>
+    }
+
+    @if ($seguimiento(); as s) {
+      <article class="alert-card seguimiento-card">
+        <header>
+          <span class="nivel">Reporte N.° {{ s.id }}</span>
+          <span class="estado estado-{{ s.estado }}">{{ etiquetaEstado(s.estado) }}</span>
+        </header>
+        <h3>{{ s.zona }}{{ s.distrito ? ' - ' + s.distrito : '' }}</h3>
+        <ul class="pasos-ciudadano">
+          @for (p of s.pasos; track $index) {
+            <li>
+              <span class="estado estado-{{ p.estado }}">{{ etiquetaEstado(p.estado) }}</span>
+              <div>
+                <p>{{ p.observacion }}</p>
+                <small>{{ p.fecha | date:'dd/MM/yyyy HH:mm' }}</small>
+              </div>
+            </li>
+          }
+        </ul>
+        @if (s.alertas.length > 0) {
+          <p class="alertas-emitidas">
+            <mat-icon>crisis_alert</mat-icon>
+            Con tu reporte se emitió
+            @for (a of s.alertas; track a.idAlerta; let ultimo = $last) {
+              la alerta N.° {{ a.idAlerta }} (nivel {{ a.nivel }}{{ a.vigente ? ', vigente' : '' }}){{ ultimo ? '.' : ',' }}
+            }
+          </p>
+        }
+      </article>
+    }
   </section>
 </main>

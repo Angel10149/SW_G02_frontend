@@ -175,3 +175,66 @@
   .two { grid-template-columns: 1fr; }
   .brand-sub { display: none; }
 }
+/* Confirmación con el número del reporte */
+.reporte-ok {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #d7ecd9;
+  color: #1b5e20;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+
+.reporte-ok p {
+  margin: 4px 0 8px;
+}
+
+/* Seguimiento del reporte */
+.seguimiento-form {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.seguimiento-form mat-form-field {
+  flex: 1;
+  min-width: 200px;
+}
+
+.seguimiento-card {
+  margin-top: 12px;
+}
+
+.pasos-ciudadano {
+  list-style: none;
+  padding: 0 0 0 12px;
+  margin: 8px 0;
+  border-left: 2px solid #ddd;
+}
+
+.pasos-ciudadano li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 4px 0 8px;
+}
+
+.pasos-ciudadano p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pasos-ciudadano small {
+  opacity: .75;
+}
+
+.alertas-emitidas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
