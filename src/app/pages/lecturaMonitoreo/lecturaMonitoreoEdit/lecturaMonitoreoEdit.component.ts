@@ -1,3 +1,4 @@
+import { AvisoRequisitoComponent } from '../../../util/aviso-requisito.component';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -24,7 +25,8 @@ import { mensajeError, noBlank } from '../../../util/validadores';
     MatIconModule,
     MatSelectModule,
     MatSlideToggleModule,
-    RouterLink
+    RouterLink,
+    AvisoRequisitoComponent
   ],
   selector: 'app-lecturaMonitoreoEdit',
   styleUrl: './lecturaMonitoreoEdit.component.css',

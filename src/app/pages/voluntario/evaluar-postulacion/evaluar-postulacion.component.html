@@ -6,6 +6,9 @@
     {{ data.voluntario.especialidad }} · {{ data.voluntario.ubicacion }}
   </p>
 
+  @if (esAprobar && $brigadas().length === 0) {
+    <app-aviso-requisito mensaje="No hay brigadas registradas; el voluntario se aprueba asignándolo a una." ruta="/pages/brigada/new" accion="Registrar una brigada" />
+  }
   @if (esAprobar) {
     <mat-form-field style="width: 100%">
       <mat-label>Brigada a la que se asigna <span class="req">*</span></mat-label>

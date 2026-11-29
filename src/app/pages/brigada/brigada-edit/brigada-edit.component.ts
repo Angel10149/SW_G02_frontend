@@ -1,3 +1,4 @@
+import { AvisoRequisitoComponent } from '../../../util/aviso-requisito.component';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
@@ -26,7 +27,8 @@ const noBlank: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
     MatButtonModule,
     MatIconModule,
     MatSelectModule,
-    RouterLink
+    RouterLink,
+    AvisoRequisitoComponent
   ],
   selector: 'app-brigada-edit',
   styleUrl: './brigada-edit.component.css',

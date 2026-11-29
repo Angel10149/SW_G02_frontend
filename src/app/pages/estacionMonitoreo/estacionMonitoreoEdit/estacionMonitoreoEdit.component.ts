@@ -1,3 +1,4 @@
+import { AvisoRequisitoComponent } from '../../../util/aviso-requisito.component';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -22,7 +23,8 @@ import { PATRON_CON_LETRA, mensajeError, noBlank } from '../../../util/validador
     MatButtonModule,
     MatIconModule,
     MatSelectModule,
-    RouterLink
+    RouterLink,
+    AvisoRequisitoComponent
   ],
   selector: 'app-estacion-monitoreo-edit',
   styleUrl: './estacionMonitoreoEdit.component.css',

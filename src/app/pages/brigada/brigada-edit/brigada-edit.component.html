@@ -2,6 +2,10 @@
 
     <h3 class="form-title">{{ $isEdit() ? 'Editar' : 'Nuevo' }} · Brigada</h3>
 
+    @if ($opt_zona().length === 0) {
+        <app-aviso-requisito mensaje="No hay zonas de riesgo registradas; cada brigada cubre una zona." ruta="/pages/zonaRiesgo/new" accion="Registrar una zona" />
+    }
+
     <div [hidden]="true">
         <mat-form-field>
             <mat-label>ID</mat-label>

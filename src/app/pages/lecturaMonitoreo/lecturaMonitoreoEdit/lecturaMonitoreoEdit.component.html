@@ -2,6 +2,10 @@
 
     <h3 class="form-title">{{ $isEdit() ? 'Editar' : 'Nuevo' }} · Lectura de monitoreo</h3>
 
+    @if ($optEstacionMonitoreo().length === 0) {
+        <app-aviso-requisito mensaje="No hay estaciones de monitoreo registradas; cada lectura sale de una estación." ruta="/pages/estacionMonitoreo/new" accion="Registrar una estación" />
+    }
+
     <div [hidden]="true">
         <mat-form-field>
             <mat-label>ID</mat-label>

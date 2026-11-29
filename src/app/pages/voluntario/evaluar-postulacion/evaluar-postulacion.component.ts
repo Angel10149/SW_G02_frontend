@@ -13,6 +13,7 @@ import { Voluntario } from '../../../model/voluntario';
 import { BrigadaService } from '../../../services/brigada.service';
 import { VoluntarioService } from '../../../services/voluntario.service';
 import { mensajeError } from '../../../util/validadores';
+import { AvisoRequisitoComponent } from '../../../util/aviso-requisito.component';
 
 export interface DatosEvaluacion {
   voluntario: Voluntario;
@@ -30,6 +31,7 @@ export interface DatosEvaluacion {
     MatSelectModule,
     MatButtonModule,
     MatIconModule,
+    AvisoRequisitoComponent,
   ],
   selector: 'app-evaluar-postulacion',
   templateUrl: './evaluar-postulacion.component.html',
