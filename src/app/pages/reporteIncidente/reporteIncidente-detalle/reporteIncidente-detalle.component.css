@@ -1,0 +1,165 @@
+.detalle {
+  background: var(--mat-sys-surface, #fff);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+}
+
+.det-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.det-sub {
+  margin: 2px 0 0;
+  color: #666;
+  font-size: 13px;
+}
+
+/* Barra de pasos del proceso */
+.pasos {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 18px 0;
+  counter-reset: paso;
+}
+
+.pasos li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  text-align: center;
+  color: #888;
+}
+
+/* Línea que une cada paso con el anterior */
+.pasos li + li::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  right: 50%;
+  width: 100%;
+  height: 3px;
+  background: #ddd;
+  z-index: 0;
+}
+
+.pasos li.hecho + li::before,
+.pasos li.hecho + li.actual::before {
+  background: #2e7d32;
+}
+
+.punto {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #eee;
+  border: 2px solid #ccc;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 4px;
+}
+
+.punto mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.pasos li.hecho { color: #1b5e20; }
+.pasos li.hecho .punto { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+.pasos li.actual { color: #0b5568; }
+.pasos li.actual .punto { background: #cfe8f1; border-color: #0b5568; color: #0b5568; }
+.pasos li.actual.descartado { color: #555; }
+.pasos li.actual.descartado .punto { background: #e8e2da; border-color: #777; color: #555; }
+
+.pasos small {
+  font-size: 11px;
+  opacity: .8;
+}
+
+.det-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-top: 8px;
+}
+
+h4 {
+  margin: 12px 0 8px;
+  font-size: 14px;
+}
+
+.desc {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 8px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+dt { color: #666; }
+dd { margin: 0; }
+
+.det-acciones mat-form-field {
+  width: 100%;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.linea {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-left: 2px solid #ddd;
+}
+
+.linea li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 6px 0 10px 12px;
+}
+
+.linea p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.linea small,
+.vacio {
+  color: #777;
+  font-size: 12px;
+}
+
+.estado { white-space: nowrap; }
+
+/* Colores del nivel de la alerta */
+.nv-verde { background: #d7ecd9; color: #1b5e20; }
+.nv-amarillo { background: #fff3c4; color: #6b5300; }
+.nv-naranja { background: #ffe0c2; color: #8a3c00; }
+.nv-rojo { background: #f8d0d0; color: #8b0000; }
+
+:host-context(body.dark-theme) .detalle { background: #2a2a2a; }
+:host-context(body.dark-theme) .det-sub,
+:host-context(body.dark-theme) dt,
+:host-context(body.dark-theme) .linea small,
+:host-context(body.dark-theme) .vacio { color: #bbb; }

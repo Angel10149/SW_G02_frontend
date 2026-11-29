@@ -21,6 +21,7 @@ import { RecursoAyudaComponent } from './pages/recursoAyuda/recursoAyuda.compone
 import { RecursoAyudaEditComponent } from './pages/recursoAyuda/recursoAyudaEdit/recursoAyudaEdit.component';
 import { ReporteIncidenteComponent } from './pages/reporteIncidente/reporteIncidente.component';
 import { ReporteIncidenteEditComponent } from './pages/reporteIncidente/reporteIncidente-edit/reporteIncidente-edit.component';
+import { ReporteIncidenteDetalleComponent } from './pages/reporteIncidente/reporteIncidente-detalle/reporteIncidente-detalle.component';
 import { TipoRiesgoComponent } from './pages/tipoRiesgo/tipoRiesgo.component';
 import { TipoRiesgoEditComponent } from './pages/tipoRiesgo/tipoRiesgo-edit/tipoRiesgo-edit.component';
 import { UsuarioComponent } from './pages/usuario/usuario.component';
@@ -99,6 +100,7 @@ export const routes: Routes = [
         children: [
           { path: 'new', component: ReporteIncidenteEditComponent },
           { path: 'edit/:id', component: ReporteIncidenteEditComponent },
+          { path: 'detalle/:id', component: ReporteIncidenteDetalleComponent },
         ],
       },
       {

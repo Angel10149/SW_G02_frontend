@@ -15,9 +15,10 @@ import { ZonaRiesgo } from '../../../model/zonaRiesgo';
 import { ZonaRiesgoService } from '../../../services/zonaRiesgo.service';
 import { TipoRiesgo } from '../../../model/tipoRiesgo';
 import { TipoRiesgoService } from '../../../services/tipoRiesgo.service';
-import { Usuario } from '../../../model/usuario';
-import { UsuarioService } from '../../../services/usuario.service';
 import { AuthService } from '../../../services/auth.service';
+import { ReporteIncidente } from '../../../model/reporteIncidente';
+import { ReporteIncidenteService } from '../../../services/reporteIncidente.service';
+import { catchError, of } from 'rxjs';
 import { PATRON_CON_LETRA, mensajeError, noBlank } from '../../../util/validadores';
 
 @Component({
@@ -41,14 +42,16 @@ export class AlertaEditComponent {
   private readonly service = inject(AlertaService);
   private readonly svcZonaRiesgo = inject(ZonaRiesgoService);
   private readonly svcTipoRiesgo = inject(TipoRiesgoService);
-  private readonly svcUsuario = inject(UsuarioService);
-  private readonly auth = inject(AuthService);
+  private readonly svcReporte = inject(ReporteIncidenteService);
+  protected readonly auth = inject(AuthService);
 
   protected $form = signal(new FormGroup({
     idAlerta: new FormControl<number | null>(null),
     zonaRiesgo: new FormControl<any>(null, [ Validators.required ]),
     tipoRiesgo: new FormControl<any>(null, [ Validators.required ]),
-    usuario: new FormControl<any>(null, [ Validators.required ]),
+    // El emisor lo pone el servidor con el usuario de la sesión; aquí solo se muestra
+    usuario: new FormControl<any>(null),
+    reporteOrigen: new FormControl<ReporteIncidente | null>(null),
     nivel: new FormControl<any>(null, [ Validators.required ]),
     descripcion: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(5), Validators.maxLength(500), Validators.pattern(PATRON_CON_LETRA) ]),
     fechaEmision: new FormControl<string>({ value: this.ahora(), disabled: true }, [ Validators.required ]),
@@ -59,8 +62,19 @@ export class AlertaEditComponent {
   protected readonly cmpZonaRiesgo = (a: any, b: any) => a && b ? a.idZona === b.idZona : a === b;
   protected readonly $optTipoRiesgo = toSignal(this.svcTipoRiesgo.findAll(), { initialValue: [] as TipoRiesgo[] });
   protected readonly cmpTipoRiesgo = (a: any, b: any) => a && b ? a.id === b.id : a === b;
-  protected readonly $optUsuario = toSignal(this.svcUsuario.findAll(), { initialValue: [] as Usuario[] });
-  protected readonly cmpUsuario = (a: any, b: any) => a && b ? a.idUsuario === b.idUsuario : a === b;
+  // Reportes que se pueden vincular: los que siguen abiertos, más el que ya tenga la alerta
+  private readonly $reportes = toSignal(
+    this.svcReporte.findAll().pipe(catchError(() => of([] as ReporteIncidente[]))),
+    { initialValue: [] as ReporteIncidente[] });
+  protected readonly $optReporte = computed(() => {
+    const actual = this.$reporteSel();
+    return this.$reportes().filter(r =>
+      ['PENDIENTE', 'EN_ATENCION'].includes(r.estado) || r.id === actual?.id);
+  });
+  protected readonly cmpReporte = (a: any, b: any) => a && b ? a.id === b.id : a === b;
+  protected readonly $reporteSel = signal<ReporteIncidente | null>(null);
+  // Nombre del emisor que se muestra: el de la alerta al editar, el de la sesión al crear
+  protected readonly $emisor = signal('');
 
   protected readonly catNivel: Nivel[] = [
     { idNivel: 1, codigo: 'Verde', nombre: 'Vigilancia', descripcion: 'Monitoreo preventivo; no se identifican condiciones de peligro inminente.' },
@@ -71,6 +85,7 @@ export class AlertaEditComponent {
   protected readonly cmpNivel = (a: any, b: any) => a && b ? a.idNivel === b.idNivel : a === b;
 
   private readonly $params = toSignal(this.route.params, { initialValue: {} });
+  private readonly $query = toSignal(this.route.queryParams, { initialValue: {} as any });
   protected $id = computed(() => this.$params()['id']);
   protected $isEdit = computed(() => !!this.$id());
   protected $f = computed(() => this.$form().controls);
@@ -82,21 +97,43 @@ export class AlertaEditComponent {
         this.service.findById(id).subscribe((data: any) => {
           if (data.fechaEmision) data.fechaEmision = String(data.fechaEmision).substring(0, 16);
           this.$form().patchValue(data);
+          this.$reporteSel.set(data.reporteOrigen ?? null);
+          this.$emisor.set(data.usuario ? `${data.usuario.nombre ?? ''} ${data.usuario.apellido ?? ''}`.trim() || data.usuario.userName : '-');
         });
       }
     });
 
-    // Al crear una nueva alerta, preselecciona automáticamente al usuario logueado
+    // Al crear, el emisor es quien inició sesión
     effect(() => {
       if (this.$isEdit()) return;
-      const ctrl = this.$form().controls.usuario;
-      if (ctrl.value) return;
-      const currentUserName = this.auth.$session()?.userName;
-      const match = this.$optUsuario().find(u => u.userName === currentUserName);
-      if (match) {
-        ctrl.setValue(match);
-      }
+      const s = this.auth.$session();
+      this.$emisor.set(s ? `${s.nombre ?? ''} ${s.apellido ?? ''}`.trim() || s.userName : '');
     });
+
+    // Si se llega desde el detalle de un reporte (?reporte=ID), la alerta nace vinculada a él
+    effect(() => {
+      const idReporte = Number(this.$query()['reporte']);
+      if (this.$isEdit() || !idReporte) return;
+      this.svcReporte.findById(idReporte).subscribe(r => this.vincularReporte(r));
+    });
+  }
+
+  // Al elegir el reporte de origen se proponen su zona y su descripción (el operador puede cambiarlas)
+  protected vincularReporte(r: ReporteIncidente | null) {
+    const f = this.$form().controls;
+    f.reporteOrigen.setValue(r);
+    this.$reporteSel.set(r);
+    if (!r || this.$isEdit()) return;
+    if (!f.zonaRiesgo.value && r.zona) f.zonaRiesgo.setValue(r.zona);
+    if (!f.descripcion.value) {
+      f.descripcion.setValue(`Según el reporte ciudadano N.° ${r.id}: ${r.descripcion}`.substring(0, 500));
+    }
+  }
+
+  // Volver al lugar de donde se vino: el detalle del reporte o la lista de alertas
+  protected rutaVolver(): any[] {
+    const idReporte = Number(this.$query()['reporte']);
+    return idReporte ? ['/pages/reporteIncidente/detalle', idReporte] : ['/pages/alerta'];
   }
 
   protected err(name: string, code: string): boolean {
@@ -138,7 +175,7 @@ export class AlertaEditComponent {
       tap(() => this.service.setMessageChange(isEdit ? 'ACTUALIZADO' : 'CREADO'))
     )
     .subscribe({
-      next: () => this.router.navigate(['/pages/alerta']),
+      next: () => this.router.navigate(this.rutaVolver()),
       error: (err) => {
         this.$guardando.set(false);
         this.service.setMessageChange(mensajeError(err));

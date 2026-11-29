@@ -1,0 +1,110 @@
+@if ($reporte(); as r) {
+  <section class="detalle">
+    <header class="det-head">
+      <div>
+        <h3 class="form-title">Reporte N.° {{ r.id }}</h3>
+        <p class="det-sub">{{ r.zona?.nombre }}{{ r.zona?.distrito ? ' - ' + r.zona.distrito : '' }} · recibido el {{ r.fecha | date:'dd/MM/yyyy HH:mm' }}</p>
+      </div>
+      <span class="estado estado-{{ r.estado }}">{{ etiqueta(r.estado) }}</span>
+    </header>
+
+    <!-- Paso del proceso en el que está el reporte -->
+    <ol class="pasos" aria-label="Avance del reporte">
+      @for (p of $pasos(); track p.clave) {
+        <li [class.hecho]="p.hecho" [class.actual]="p.actual" [class.descartado]="p.clave === 'DESCARTADO'">
+          <span class="punto">
+            <mat-icon>{{ p.hecho ? 'check' : (p.clave === 'DESCARTADO' ? 'block' : 'radio_button_unchecked') }}</mat-icon>
+          </span>
+          <strong>{{ p.titulo }}</strong>
+          <small>{{ p.quien }}</small>
+        </li>
+      }
+    </ol>
+
+    <div class="det-grid">
+      <div class="det-datos">
+        <h4>Lo que reportó el ciudadano</h4>
+        <p class="desc">{{ r.descripcion }}</p>
+        <dl>
+          <dt>Ciudadano</dt><dd>{{ r.nombreCiudadano }} {{ r.apellidoCiudadano }}</dd>
+          <dt>Documento</dt><dd>{{ r.documentoCiudadano || '-' }}</dd>
+          <dt>Teléfono</dt><dd>{{ r.telefonoCiudadano || '-' }}</dd>
+        </dl>
+      </div>
+
+      <div class="det-acciones">
+        <h4>Atender el reporte</h4>
+        <mat-form-field>
+          <mat-label>Observación (qué se hizo o por qué)</mat-label>
+          <textarea matInput rows="3" [formControl]="observacion" maxlength="300"></textarea>
+          <mat-hint align="end">{{ (observacion.value ?? '').length }}/300</mat-hint>
+        </mat-form-field>
+
+        <div class="botones">
+          @for (a of $acciones(); track a.estado) {
+            <button mat-flat-button type="button" [class]="a.clase" [disabled]="$guardando()" (click)="cambiarEstado(a.estado)">
+              <mat-icon>{{ a.icono }}</mat-icon>
+              <span>{{ a.texto }}</span>
+            </button>
+          }
+          @if ($puedeEmitirAlerta()) {
+            <button mat-stroked-button type="button" routerLink="/pages/alerta/new" [queryParams]="{ reporte: r.id }">
+              <mat-icon>crisis_alert</mat-icon>
+              <span>Emitir alerta con este reporte</span>
+            </button>
+          }
+        </div>
+        @if ($error()) {
+          <small class="invalid">{{ $error() }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="det-grid">
+      <div>
+        <h4>Recorrido del reporte</h4>
+        @if ($historial().length === 0) {
+          <p class="vacio">Este reporte se registró antes de que existiera el historial. Los próximos cambios quedarán aquí.</p>
+        }
+        <ul class="linea">
+          @for (h of $historial(); track h.id) {
+            <li>
+              <span class="estado estado-{{ h.estado }}">{{ etiqueta(h.estado) }}</span>
+              <div>
+                <p>{{ h.observacion }}</p>
+                <small>{{ h.fecha | date:'dd/MM/yyyy HH:mm' }} · {{ h.usuario === 'PUBLICO' ? 'Ciudadano (portal)' : h.usuario }}</small>
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div>
+        <h4>Alertas emitidas a partir de este reporte</h4>
+        @if ($alertas().length === 0) {
+          <p class="vacio">Todavía no se emitió ninguna alerta con este reporte.</p>
+        }
+        <ul class="linea">
+          @for (a of $alertas(); track a.idAlerta) {
+            <li>
+              <span class="estado nv nv-{{ (a.nivel?.codigo ?? '').toLowerCase() }}">{{ a.nivel?.nombre }}</span>
+              <div>
+                <p><a [routerLink]="['/pages/alerta/edit', a.idAlerta]">Alerta N.° {{ a.idAlerta }}</a> · {{ a.tipoRiesgo?.nombre }}</p>
+                <small>{{ a.fechaEmision | date:'dd/MM/yyyy HH:mm' }} · {{ a.enabled ? 'Vigente (visible en el portal)' : 'No vigente' }}</small>
+              </div>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/reporteIncidente">
+        <span>Cerrar</span>
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </section>
+} @else if ($error()) {
+  <p class="invalid">{{ $error() }}</p>
+}

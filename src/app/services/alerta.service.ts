@@ -23,6 +23,11 @@ export class AlertaService {
     return this.http.get<Alerta[]>(`${this.url}/vigentes`);
   }
 
+  // Alertas emitidas a partir de un reporte ciudadano
+  findByReporte(idReporte: number) {
+    return this.http.get<Alerta[]>(`${this.url}/reporte/${idReporte}`);
+  }
+
   findById(id: number) {
     return this.http.get<Alerta>(`${this.url}/${id}`);
   }

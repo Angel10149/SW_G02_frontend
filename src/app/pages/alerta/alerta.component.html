@@ -57,6 +57,17 @@
       <td mat-cell *matCellDef="let row"> <span class="badge" [class.on]="row.enabled">{{row.enabled ? 'Sí' : 'No'}}</span> </td>
     </ng-container>
 
+    <ng-container matColumnDef="reporteOrigen">
+      <th mat-header-cell *matHeaderCellDef> ORIGEN </th>
+      <td mat-cell *matCellDef="let row">
+        @if (row.reporteOrigen) {
+          <a [routerLink]="['/pages/reporteIncidente/detalle', row.reporteOrigen.id]">Reporte N.° {{ row.reporteOrigen.id }}</a>
+        } @else {
+          <span>Monitoreo / otra fuente</span>
+        }
+      </td>
+    </ng-container>
+
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef> ACCIONES </th>
       <td mat-cell *matCellDef="let row">

@@ -1,3 +1,4 @@
+import { ReporteIncidente } from './reporteIncidente';
 import { TipoRiesgo } from './tipoRiesgo';
 import { Usuario } from './usuario';
 import { ZonaRiesgo } from './zonaRiesgo';
@@ -18,4 +19,6 @@ export class Alerta {
   descripcion: string;
   fechaEmision: string;
   enabled: boolean;
+  // Reporte ciudadano que originó la alerta (opcional)
+  reporteOrigen?: ReporteIncidente | null;
 }

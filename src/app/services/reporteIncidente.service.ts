@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../environments/environment';
+import { HistorialReporte, SeguimientoReporte } from '../model/historialReporte';
 import { ReporteIncidente } from '../model/reporteIncidente';
 
 @Injectable({
@@ -32,6 +33,20 @@ export class ReporteIncidenteService {
 
   update(id: number, obj: ReporteIncidente){
     return this.http.put(`${this.url}/${id}`, obj);
+  }
+
+  // El operador atiende el reporte: nuevo estado y qué se hizo
+  cambiarEstado(id: number, estado: string, observacion: string){
+    return this.http.put<ReporteIncidente>(`${this.url}/${id}/estado`, { estado, observacion });
+  }
+
+  historial(id: number){
+    return this.http.get<HistorialReporte[]>(`${this.url}/${id}/historial`);
+  }
+
+  // Consulta pública del ciudadano con el número de su reporte
+  seguimiento(id: number){
+    return this.http.get<SeguimientoReporte>(`${this.url}/seguimiento/${id}`);
   }
 
   delete(id: number){

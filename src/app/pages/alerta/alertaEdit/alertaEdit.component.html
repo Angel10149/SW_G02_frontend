@@ -34,15 +34,19 @@
     </mat-form-field>
 
     <mat-form-field>
-        <mat-label>Emitida por <span class="req">*</span></mat-label>
-        <mat-select formControlName="usuario" [compareWith]="cmpUsuario">
-            @for (o of $optUsuario(); track o.idUsuario) {
-                <mat-option [value]="o">{{ o.userName }}</mat-option>
+        <mat-label>Reporte ciudadano de origen</mat-label>
+        <mat-select formControlName="reporteOrigen" [compareWith]="cmpReporte" (selectionChange)="vincularReporte($event.value)">
+            <mat-option [value]="null">Ninguno (lectura de monitoreo u otra fuente)</mat-option>
+            @for (o of $optReporte(); track o.id) {
+                <mat-option [value]="o">N.° {{ o.id }} · {{ o.zona?.nombre }} · {{ o.descripcion.length > 50 ? o.descripcion.substring(0, 50) + '...' : o.descripcion }}</mat-option>
             }
         </mat-select>
-        @if (err('usuario', 'required')) {
-            <small class="invalid">Campo obligatorio</small>
-        }
+        <mat-hint>Si la alerta responde a un reporte, quedará en su recorrido y el reporte pasará a "En atención".</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Emitida por (usuario de la sesión)</mat-label>
+        <input matInput [value]="$emisor()" readonly>
     </mat-form-field>
 
     <mat-form-field>
@@ -89,7 +93,7 @@
             <mat-icon>done</mat-icon>
         </button>
 
-        <button mat-flat-button type="button" class="cancel-button" routerLink="/pages/alerta">
+        <button mat-flat-button type="button" class="cancel-button" [routerLink]="rutaVolver()">
             <span>Cancelar</span>
             <mat-icon>cancel</mat-icon>
         </button>
