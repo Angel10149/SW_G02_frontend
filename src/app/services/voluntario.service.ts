@@ -38,6 +38,15 @@ export class VoluntarioService {
     return this.http.put(`${this.url}/${id}`, obj);
   }
 
+  // Evaluación de la postulación por el operador
+  aprobar(id: number, idBrigada: number, observacion: string){
+    return this.http.put<Voluntario>(`${this.url}/${id}/aprobar`, { idBrigada, observacion });
+  }
+
+  rechazar(id: number, observacion: string){
+    return this.http.put<Voluntario>(`${this.url}/${id}/rechazar`, { observacion });
+  }
+
   delete(id: number){
     return this.http.delete(`${this.url}/${id}`);
   }

@@ -1,3 +1,32 @@
 table {
   width: 100%;
 }
+
+.bandeja {
+  margin-bottom: 12px;
+}
+
+.bandeja-ayuda {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #666;
+  margin: 8px 0 0;
+}
+
+.bandeja-ayuda mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.evaluado {
+  display: block;
+  font-size: 11px;
+  color: #777;
+}
+
+td .mat-mdc-button-base {
+  margin: 2px;
+}

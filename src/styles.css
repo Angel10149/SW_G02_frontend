@@ -108,6 +108,11 @@ body {
 .estado-ATENDIDO { background: #d7ecd9; color: #1b5e20; }
 .estado-DESCARTADO { background: #e8e2da; color: #555; }
 
+/* Estados de la postulación de voluntarios */
+.estado-POSTULADO { background: #ffe3c2; color: #7a3b00; }
+.estado-APROBADO { background: #d7ecd9; color: #1b5e20; }
+.estado-RECHAZADO { background: #f3d6d6; color: #7f1d1d; }
+
 .form-title {
   margin: 0 0 12px;
   color: var(--ec-earth);

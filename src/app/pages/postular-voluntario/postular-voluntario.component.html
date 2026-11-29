@@ -8,7 +8,13 @@
       <div class="success-box">
         <mat-icon>check_circle</mat-icon>
         <h3>¡Postulación registrada!</h3>
-        <p>Gracias por tu solidaridad. Defensa Civil revisará tus datos y te asignará a una brigada según tu especialidad y ubicación.</p>
+        <p>Gracias por tu solidaridad. Esto es lo que sigue:</p>
+        <ol class="proceso">
+          <li class="hecho"><strong>Postulado.</strong> Tus datos ya están registrados.</li>
+          <li><strong>Revisión.</strong> Un operador de Defensa Civil revisa tu especialidad y ubicación.</li>
+          <li><strong>Asignación.</strong> Si se aprueba, te asignan a una brigada de tu zona y te contactan por teléfono.</li>
+        </ol>
+        <p class="nota-datos">Solo el personal de Defensa Civil del panel puede ver tus datos, y los usa únicamente para coordinar la atención de emergencias (Ley N.° 29733).</p>
         <div class="success-actions">
           <button mat-flat-button type="button" routerLink="/login">Volver al inicio de sesión</button>
           <button mat-stroked-button type="button" (click)="nuevoRegistro()">Registrar otro voluntario</button>

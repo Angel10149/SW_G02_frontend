@@ -10,4 +10,9 @@ export class Voluntario {
     ubicacion?: string;
     mayorEdad?: boolean;
     brigada?: Brigada | null;
+    // Proceso de postulación (lo asigna el servidor)
+    estadoPostulacion?: 'POSTULADO' | 'APROBADO' | 'RECHAZADO';
+    evaluadoPor?: string | null;
+    fechaEvaluacion?: string | null;
+    observacionEvaluacion?: string | null;
 }

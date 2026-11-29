@@ -8,6 +8,19 @@
   </div>
 </div>
 
+<div class="bandeja">
+  <mat-button-toggle-group [value]="$filtroEstado()" (change)="$filtroEstado.set($event.value)" aria-label="Filtrar por estado de la postulación">
+    @for (e of estadosPostulacion; track e.valor) {
+      <mat-button-toggle [value]="e.valor">{{ e.etiqueta }} ({{ $conteo()[e.valor] }})</mat-button-toggle>
+    }
+    <mat-button-toggle value="TODOS">Todos ({{ $conteo()['TODOS'] }})</mat-button-toggle>
+  </mat-button-toggle-group>
+  <p class="bandeja-ayuda">
+    <mat-icon>info</mat-icon>
+    Los ciudadanos se postulan desde el portal. Defensa Civil revisa cada postulación y la aprueba asignándole una brigada o la rechaza indicando el motivo.
+  </p>
+</div>
+
 <mat-form-field>
   <mat-label>Filtrar</mat-label>
   <input matInput (keyup)="applyFilter($event)" placeholder="Escriba para buscar" #input>
@@ -62,9 +75,35 @@
       <td mat-cell *matCellDef="let row"> {{row.brigada?.nombre || 'Sin brigada asignada'}} </td>
     </ng-container>
 
+    <ng-container matColumnDef="estadoPostulacion">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header> POSTULACIÓN </th>
+      <td mat-cell *matCellDef="let row">
+        <span class="estado estado-{{ row.estadoPostulacion }}"
+          [matTooltip]="row.evaluadoPor ? 'Por ' + row.evaluadoPor + ' el ' + (row.fechaEvaluacion | date:'dd/MM/yyyy HH:mm') + (row.observacionEvaluacion ? ': ' + row.observacionEvaluacion : '') : 'Pendiente de revisión'">
+          {{ etiquetaPostulacion(row.estadoPostulacion) }}
+        </span>
+        @if (row.evaluadoPor) {
+          <small class="evaluado">{{ row.evaluadoPor }} · {{ row.fechaEvaluacion | date:'dd/MM/yyyy' }}</small>
+        }
+      </td>
+    </ng-container>
+
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef> ACCIONES </th>
       <td mat-cell *matCellDef="let row">
+        @if (row.estadoPostulacion !== 'APROBADO') {
+          <button mat-flat-button (click)="evaluar(row, 'APROBAR')">
+              <span>Aprobar</span>
+              <mat-icon>how_to_reg</mat-icon>
+          </button>
+        }
+        @if (row.estadoPostulacion === 'POSTULADO') {
+          <button mat-stroked-button (click)="evaluar(row, 'RECHAZAR')">
+              <span>Rechazar</span>
+              <mat-icon>person_off</mat-icon>
+          </button>
+        }
+
         <button mat-flat-button [routerLink]="['edit', row.id]">
             <span>Editar</span>
             <mat-icon>edit</mat-icon>

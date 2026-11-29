@@ -151,3 +151,23 @@ h2 {
     grid-template-columns: 1fr;
   }
 }
+
+.proceso {
+  text-align: left;
+  margin: 8px 0 12px;
+  padding-left: 22px;
+  font-size: 14px;
+}
+
+.proceso li {
+  margin-bottom: 6px;
+}
+
+.proceso li.hecho {
+  color: #1b5e20;
+}
+
+.nota-datos {
+  font-size: 12px;
+  opacity: .8;
+}
