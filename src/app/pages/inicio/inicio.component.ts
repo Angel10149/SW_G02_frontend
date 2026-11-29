@@ -18,6 +18,8 @@ import { RecursoAyudaService } from '../../services/recursoAyuda.service';
 import { BrigadaService } from '../../services/brigada.service';
 import { VoluntarioService } from '../../services/voluntario.service';
 import { UsuarioService } from '../../services/usuario.service';
+import { AuthService } from '../../services/auth.service';
+import { Usuario } from '../../model/usuario';
 
 export interface BarItem {
   label: string;
@@ -33,7 +35,7 @@ export interface BarItem {
   templateUrl: './inicio.component.html',
 })
 export class InicioComponent {
-  protected readonly groups = ['Monitoreo', 'Respuesta', 'Personas'];
+  protected readonly auth = inject(AuthService);
   protected readonly $counts = signal<Record<string, number>>({});
 
   protected readonly $alertas = signal<Alerta[]>([]);
@@ -49,17 +51,34 @@ export class InicioComponent {
     this.$reportes().filter(r => (r.estado ?? '').toUpperCase() === 'PENDIENTE').length
   );
 
-  protected readonly $lecturasSobreUmbral = computed(() =>
-    this.$lecturas().filter(l => l.exedeUmbral).length
+  // Pendiente real: lecturas que superaron el umbral y todavía no tienen alerta emitida con ellas
+  protected readonly $lecturasCriticas = computed(() => {
+    const conAlerta = new Set(this.$alertas().map(a => a.lecturaOrigen?.idEstacion).filter(id => id != null));
+    return this.$lecturas().filter(l => l.exedeUmbral && !conAlerta.has(l.idEstacion)).length;
+  });
+
+  protected readonly $reportesSinBrigada = computed(() =>
+    this.$reportes().filter(r => r.estado === 'EN_ATENCION' && !r.brigada).length
   );
 
-  protected readonly $voluntariosDisponibles = computed(() =>
-    this.$voluntarios().length
+  protected readonly $postulacionesPorRevisar = computed(() =>
+    this.$voluntarios().filter(v => (v.estadoPostulacion ?? 'POSTULADO') === 'POSTULADO').length
   );
 
-  protected readonly $voluntariosSinBrigada = computed(() =>
-    this.$voluntarios().filter(v => !v.brigada).length
-  );
+  protected readonly $operadores = signal(0);
+
+  // Lista de verificación del administrador, en el orden en que se necesitan los datos
+  protected readonly $configuracion = computed(() => {
+    const c = this.$counts();
+    return [
+      { titulo: 'Operadores', ruta: '/pages/usuario', cantidad: this.$operadores(), descripcion: 'Personal del centro de operaciones que atiende la emergencia.' },
+      { titulo: 'Zonas de riesgo', ruta: '/pages/zonaRiesgo', cantidad: c['zonaRiesgo'] ?? 0, descripcion: 'Sectores donde se reporta y se alerta.' },
+      { titulo: 'Tipos de riesgo', ruta: '/pages/tipoRiesgo', cantidad: c['tipoRiesgo'] ?? 0, descripcion: 'Amenazas que se pueden alertar: inundación, huaico.' },
+      { titulo: 'Estaciones de monitoreo', ruta: '/pages/estacionMonitoreo', cantidad: c['estacionMonitoreo'] ?? 0, descripcion: 'Donde se registran las lecturas de cada zona.' },
+      { titulo: 'Brigadas', ruta: '/pages/brigada', cantidad: c['brigada'] ?? 0, descripcion: 'Equipos que el operador envía a verificar los reportes.' },
+      { titulo: 'Puntos de ayuda', ruta: '/pages/puntoAyuda', cantidad: c['puntoAyuda'] ?? 0, descripcion: 'Albergues a los que se deriva a los afectados.' },
+    ];
+  });
 
   protected readonly $chartReportes = computed<BarItem[]>(() => {
     const list = this.$reportes();
@@ -122,11 +141,15 @@ export class InicioComponent {
     inject(PuntoAyudaService).findAll().pipe(catchError(() => of(null))).subscribe(d => this.set('puntoAyuda', d));
     inject(RecursoAyudaService).findAll().pipe(catchError(() => of(null))).subscribe(d => this.set('recursoAyuda', d));
     inject(BrigadaService).findAll().pipe(catchError(() => of(null))).subscribe(d => this.set('brigada', d));
-    inject(VoluntarioService).findAll().pipe(catchError(() => of(null))).subscribe(d => {
-      this.set('voluntario', d);
-      if (d) this.$voluntarios.set(d);
-    });
-    inject(UsuarioService).findAll().pipe(catchError(() => of(null))).subscribe(d => this.set('usuario', d));
+    // Voluntarios y usuarios solo los puede leer el administrador; al operador no se le piden
+    if (this.auth.esAdmin()) {
+      inject(VoluntarioService).findAll().pipe(catchError(() => of(null))).subscribe(d => {
+        if (d) this.$voluntarios.set(d);
+      });
+      inject(UsuarioService).findAll().pipe(catchError(() => of([] as Usuario[]))).subscribe(d => {
+        this.$operadores.set(d.filter(u => u.rol?.codigo === 'OPERADOR_DEFENSA_CIVIL' && u.enabled).length);
+      });
+    }
   }
 
   private set(key: string, data: unknown[] | null) {
@@ -139,8 +162,8 @@ export class InicioComponent {
       ['RESUMEN DE INDICADORES CLAVE', 'VALOR'].map(esc).join(','),
       ['Alertas vigentes', this.$alertasVigentes()].map(esc).join(','),
       ['Reportes pendientes', this.$reportesPendientes()].map(esc).join(','),
-      ['Lecturas sobre umbral', this.$lecturasSobreUmbral()].map(esc).join(','),
-      ['Voluntarios disponibles', this.$voluntariosDisponibles()].map(esc).join(','),
+      ['Lecturas críticas sin alerta', this.$lecturasCriticas()].map(esc).join(','),
+      ['Reportes en atención sin brigada', this.$reportesSinBrigada()].map(esc).join(','),
       '',
       ['ID', 'Fecha', 'Estado', 'Zona', 'Ciudadano', 'Documento', 'Teléfono', 'Descripción'].map(esc).join(','),
       ...this.$reportes().map(r => [

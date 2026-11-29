@@ -227,3 +227,26 @@
   font-weight: 700;
   text-align: right;
 }
+
+/* Texto de la acción que corresponde a cada pendiente */
+.kpi-accion {
+  display: block;
+  font-size: 11px;
+  opacity: .75;
+  margin-top: 2px;
+}
+
+.config-ayuda {
+  margin: -4px 0 12px;
+  font-size: 13px;
+  color: #6b5d52;
+}
+
+/* Lista de verificación de la configuración */
+.card.listo { border-left-color: #2e7d32; }
+.card.listo mat-icon { color: #2e7d32; }
+.card.falta { border-left-color: #c62828; background: #fff6f4; }
+.card.falta mat-icon { color: #c62828; }
+
+:host-context(body.dark-theme) .config-ayuda { color: #ccc; }
+:host-context(body.dark-theme) .card.falta { background: #3a2a2a; }
