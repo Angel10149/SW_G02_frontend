@@ -9,6 +9,13 @@
         </mat-form-field>
     </div>
 
+    @if ($optZonaRiesgo().length === 0) {
+        <app-aviso-requisito mensaje="No hay zonas de riesgo registradas." ruta="/pages/zonaRiesgo/new" accion="Registrar una zona" />
+    }
+    @if ($optTipoRiesgo().length === 0) {
+        <app-aviso-requisito mensaje="No hay tipos de riesgo registrados." ruta="/pages/tipoRiesgo/new" accion="Registrar un tipo de riesgo" />
+    }
+
     <mat-form-field>
         <mat-label>Zona de riesgo <span class="req">*</span></mat-label>
         <mat-select formControlName="zonaRiesgo" [compareWith]="cmpZonaRiesgo">
@@ -42,6 +49,17 @@
             }
         </mat-select>
         <mat-hint>Si la alerta responde a un reporte, quedará en su recorrido y el reporte pasará a "En atención".</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field>
+        <mat-label>Lectura de monitoreo de origen</mat-label>
+        <mat-select formControlName="lecturaOrigen" [compareWith]="cmpLectura" (selectionChange)="vincularLectura($event.value)">
+            <mat-option [value]="null">Ninguna</mat-option>
+            @for (o of $optLectura(); track o.idEstacion) {
+                <mat-option [value]="o">N.° {{ o.idEstacion }} · {{ o.estacionMonitoreo?.nombre }} · {{ o.valor }} {{ o.unidadMedida }}</mat-option>
+            }
+        </mat-select>
+        <mat-hint>Solo aparecen las lecturas que superaron el umbral.</mat-hint>
     </mat-form-field>
 
     <mat-form-field>

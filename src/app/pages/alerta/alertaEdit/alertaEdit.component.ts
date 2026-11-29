@@ -19,6 +19,9 @@ import { AuthService } from '../../../services/auth.service';
 import { ReporteIncidente } from '../../../model/reporteIncidente';
 import { ReporteIncidenteService } from '../../../services/reporteIncidente.service';
 import { catchError, of } from 'rxjs';
+import { LecturaMonitoreo } from '../../../model/lecturaMonitoreo';
+import { LecturaMonitoreoService } from '../../../services/lecturaMonitoreo.service';
+import { AvisoRequisitoComponent } from '../../../util/aviso-requisito.component';
 import { PATRON_CON_LETRA, mensajeError, noBlank } from '../../../util/validadores';
 
 @Component({
@@ -30,7 +33,8 @@ import { PATRON_CON_LETRA, mensajeError, noBlank } from '../../../util/validador
     MatIconModule,
     MatSelectModule,
     MatSlideToggleModule,
-    RouterLink
+    RouterLink,
+    AvisoRequisitoComponent
   ],
   selector: 'app-alertaEdit',
   styleUrl: './alertaEdit.component.css',
@@ -43,6 +47,7 @@ export class AlertaEditComponent {
   private readonly svcZonaRiesgo = inject(ZonaRiesgoService);
   private readonly svcTipoRiesgo = inject(TipoRiesgoService);
   private readonly svcReporte = inject(ReporteIncidenteService);
+  private readonly svcLectura = inject(LecturaMonitoreoService);
   protected readonly auth = inject(AuthService);
 
   protected $form = signal(new FormGroup({
@@ -52,6 +57,7 @@ export class AlertaEditComponent {
     // El emisor lo pone el servidor con el usuario de la sesión; aquí solo se muestra
     usuario: new FormControl<any>(null),
     reporteOrigen: new FormControl<ReporteIncidente | null>(null),
+    lecturaOrigen: new FormControl<LecturaMonitoreo | null>(null),
     nivel: new FormControl<any>(null, [ Validators.required ]),
     descripcion: new FormControl<string>('', [ Validators.required, noBlank, Validators.minLength(5), Validators.maxLength(500), Validators.pattern(PATRON_CON_LETRA) ]),
     fechaEmision: new FormControl<string>({ value: this.ahora(), disabled: true }, [ Validators.required ]),
@@ -72,6 +78,13 @@ export class AlertaEditComponent {
       ['PENDIENTE', 'EN_ATENCION'].includes(r.estado) || r.id === actual?.id);
   });
   protected readonly cmpReporte = (a: any, b: any) => a && b ? a.id === b.id : a === b;
+
+  // Lecturas que se pueden vincular: solo las que superaron el umbral
+  private readonly $lecturas = toSignal(
+    this.svcLectura.findAll().pipe(catchError(() => of([] as LecturaMonitoreo[]))),
+    { initialValue: [] as LecturaMonitoreo[] });
+  protected readonly $optLectura = computed(() => this.$lecturas().filter(l => l.exedeUmbral));
+  protected readonly cmpLectura = (a: any, b: any) => a && b ? a.idEstacion === b.idEstacion : a === b;
   protected readonly $reporteSel = signal<ReporteIncidente | null>(null);
   // Nombre del emisor que se muestra: el de la alerta al editar, el de la sesión al crear
   protected readonly $emisor = signal('');
@@ -110,6 +123,13 @@ export class AlertaEditComponent {
       this.$emisor.set(s ? `${s.nombre ?? ''} ${s.apellido ?? ''}`.trim() || s.userName : '');
     });
 
+    // Si se llega desde la lista de lecturas (?lectura=ID), la alerta nace vinculada a esa lectura
+    effect(() => {
+      const idLectura = Number(this.$query()['lectura']);
+      if (this.$isEdit() || !idLectura) return;
+      this.svcLectura.findById(idLectura).subscribe(l => this.vincularLectura(l));
+    });
+
     // Si se llega desde el detalle de un reporte (?reporte=ID), la alerta nace vinculada a él
     effect(() => {
       const idReporte = Number(this.$query()['reporte']);
@@ -130,10 +150,23 @@ export class AlertaEditComponent {
     }
   }
 
+  // Al elegir la lectura de origen se propone la zona de su estación y una descripción
+  protected vincularLectura(l: LecturaMonitoreo | null) {
+    const f = this.$form().controls;
+    f.lecturaOrigen.setValue(l);
+    if (!l || this.$isEdit()) return;
+    const zona = l.estacionMonitoreo?.zonaRiesgo;
+    if (!f.zonaRiesgo.value && zona) f.zonaRiesgo.setValue(zona);
+    if (!f.descripcion.value) {
+      f.descripcion.setValue(`Lectura de ${l.estacionMonitoreo?.nombre}: ${l.valor} ${l.unidadMedida}, por encima del umbral.`.substring(0, 500));
+    }
+  }
+
   // Volver al lugar de donde se vino: el detalle del reporte o la lista de alertas
   protected rutaVolver(): any[] {
     const idReporte = Number(this.$query()['reporte']);
-    return idReporte ? ['/pages/reporteIncidente/detalle', idReporte] : ['/pages/alerta'];
+    if (idReporte) return ['/pages/reporteIncidente/detalle', idReporte];
+    return this.$query()['lectura'] ? ['/pages/lecturaMonitoreo'] : ['/pages/alerta'];
   }
 
   protected err(name: string, code: string): boolean {

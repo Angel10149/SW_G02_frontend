@@ -62,8 +62,10 @@
       <td mat-cell *matCellDef="let row">
         @if (row.reporteOrigen) {
           <a [routerLink]="['/pages/reporteIncidente/detalle', row.reporteOrigen.id]">Reporte N.° {{ row.reporteOrigen.id }}</a>
+        } @else if (row.lecturaOrigen) {
+          <span>Lectura N.° {{ row.lecturaOrigen.idEstacion }} ({{ row.lecturaOrigen.estacionMonitoreo?.nombre }})</span>
         } @else {
-          <span>Monitoreo / otra fuente</span>
+          <span>Sin origen registrado</span>
         }
       </td>
     </ng-container>

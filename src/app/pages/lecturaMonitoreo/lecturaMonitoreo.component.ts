@@ -9,7 +9,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { switchMap, tap } from 'rxjs';
+import { catchError, of, switchMap, tap } from 'rxjs';
+import { Alerta } from '../../model/alerta';
+import { AlertaService } from '../../services/alerta.service';
 import { LecturaMonitoreo } from '../../model/lecturaMonitoreo';
 import { LecturaMonitoreoService } from '../../services/lecturaMonitoreo.service';
 
@@ -35,6 +37,9 @@ export class LecturaMonitoreoComponent {
   private readonly service = inject(LecturaMonitoreoService);
   private readonly snackBar = inject(MatSnackBar);
 
+  // Alerta emitida con cada lectura (id de lectura -> alerta), para saber cuáles siguen pendientes
+  protected readonly $alertaPorLectura = signal(new Map<number, Alerta>());
+
   protected $dataSource = signal(new MatTableDataSource<LecturaMonitoreo>());
   protected $paginator = viewChild(MatPaginator);
   protected $sort = viewChild(MatSort);
@@ -42,13 +47,18 @@ export class LecturaMonitoreoComponent {
   // Enlaza con el signal del service: cada cambio en la lista actualiza la tabla
   protected $list = this.service.$listChange;
 
-  protected displayedColumns: string[] = ['idEstacion', 'estacionMonitoreo', 'valor', 'unidadMedida', 'fecha', 'exedeUmbral', 'actions'];
+  protected displayedColumns: string[] = ['idEstacion', 'estacionMonitoreo', 'valor', 'unidadMedida', 'fecha', 'exedeUmbral', 'alerta', 'actions'];
 
   // Columnas con objeto anidado: se ordena por el campo que se muestra
   private readonly labels: Record<string, string> = {"estacionMonitoreo":"nombre"};
 
   constructor() {
     this.service.findAll().subscribe(data => this.service.setListChange(data));
+    inject(AlertaService).findAll().pipe(catchError(() => of([] as Alerta[]))).subscribe(alertas => {
+      const mapa = new Map<number, Alerta>();
+      alertas.forEach(a => { if (a.lecturaOrigen) mapa.set(a.lecturaOrigen.idEstacion, a); });
+      this.$alertaPorLectura.set(mapa);
+    });
 
     const ds = this.$dataSource();
     ds.filterPredicate = (row, filter) => JSON.stringify(row).toLowerCase().includes(filter);
