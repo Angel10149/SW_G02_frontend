@@ -29,16 +29,56 @@
           <dt>Ciudadano</dt><dd>{{ r.nombreCiudadano }} {{ r.apellidoCiudadano }}</dd>
           <dt>Documento</dt><dd>{{ r.documentoCiudadano || '-' }}</dd>
           <dt>Teléfono</dt><dd>{{ r.telefonoCiudadano || '-' }}</dd>
+          <dt>Brigada enviada</dt><dd>{{ r.brigada ? r.brigada.nombre + ' (' + r.brigada.tipo + ')' : 'Ninguna todavía' }}</dd>
+          @if (r.puntoAyuda) {
+            <dt>Derivados a</dt><dd>{{ r.puntoAyuda.nombre }} · {{ r.puntoAyuda.direccion }}</dd>
+          }
         </dl>
       </div>
 
       <div class="det-acciones">
+        @if ($puedeEmitirAlerta()) {
+          <h4>Despachar brigada</h4>
+          @if ($brigadasOrdenadas().length === 0) {
+            <app-aviso-requisito mensaje="No hay brigadas registradas." ruta="/pages/brigada/new" accion="Registrar una brigada" />
+          } @else {
+            <div class="despacho">
+              <mat-form-field>
+                <mat-label>{{ r.brigada ? 'Cambiar la brigada' : 'Brigada a enviar' }}</mat-label>
+                <mat-select [formControl]="brigadaSel">
+                  @for (b of $brigadasOrdenadas(); track b.id) {
+                    <mat-option [value]="b.id" [disabled]="b.id === r.brigada?.id">
+                      {{ b.nombre }} · {{ b.tipo }}{{ b.zona?.idZona === r.zona?.idZona ? ' · misma zona' : (b.zona?.nombre ? ' · ' + b.zona.nombre : '') }}
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button mat-flat-button type="button" [disabled]="$guardando()" (click)="despachar()">
+                <mat-icon>local_shipping</mat-icon>
+                <span>Enviar</span>
+              </button>
+            </div>
+          }
+        }
+
         <h4>Atender el reporte</h4>
         <mat-form-field>
           <mat-label>Observación (qué se hizo o por qué)</mat-label>
           <textarea matInput rows="3" [formControl]="observacion" maxlength="300"></textarea>
           <mat-hint align="end">{{ (observacion.value ?? '').length }}/300</mat-hint>
         </mat-form-field>
+
+        @if (r.estado === 'EN_ATENCION') {
+          <mat-form-field>
+            <mat-label>Albergue al que se derivó (opcional, al marcar atendido)</mat-label>
+            <mat-select [formControl]="puntoSel">
+              <mat-option [value]="null">Ninguno</mat-option>
+              @for (p of $puntos(); track p.idPuntoAyuda) {
+                <mat-option [value]="p.idPuntoAyuda">{{ p.nombre }}{{ p.zonaRiesgo?.nombre ? ' · ' + p.zonaRiesgo.nombre : '' }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
 
         <div class="botones">
           @for (a of $acciones(); track a.estado) {

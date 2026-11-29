@@ -163,3 +163,22 @@ dd { margin: 0; }
 :host-context(body.dark-theme) dt,
 :host-context(body.dark-theme) .linea small,
 :host-context(body.dark-theme) .vacio { color: #bbb; }
+
+/* Selector de brigada con su botón al lado */
+.despacho {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.despacho mat-form-field {
+  flex: 1;
+}
+
+.despacho button {
+  margin-top: 8px;
+}
+
+.det-acciones mat-form-field {
+  width: 100%;
+}

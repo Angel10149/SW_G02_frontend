@@ -6,6 +6,13 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { catchError, of } from 'rxjs';
+import { Brigada } from '../../../model/brigada';
+import { PuntoAyuda } from '../../../model/puntoAyuda';
+import { BrigadaService } from '../../../services/brigada.service';
+import { PuntoAyudaService } from '../../../services/puntoAyuda.service';
+import { AvisoRequisitoComponent } from '../../../util/aviso-requisito.component';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Alerta } from '../../../model/alerta';
 import { HistorialReporte, etiquetaEstadoReporte } from '../../../model/historialReporte';
@@ -24,7 +31,9 @@ import { mensajeError } from '../../../util/validadores';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    MatSelectModule,
     RouterLink,
+    AvisoRequisitoComponent,
   ],
   selector: 'app-reporte-incidente-detalle',
   styleUrl: './reporteIncidente-detalle.component.css',
@@ -34,6 +43,16 @@ export class ReporteIncidenteDetalleComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(ReporteIncidenteService);
   private readonly svcAlerta = inject(AlertaService);
+
+  // Brigadas para despachar (las de la zona del reporte primero) y albergues para el cierre
+  private readonly $brigadas = toSignal(inject(BrigadaService).findAll().pipe(catchError(() => of([] as Brigada[]))), { initialValue: [] as Brigada[] });
+  protected readonly $puntos = toSignal(inject(PuntoAyudaService).findAll().pipe(catchError(() => of([] as PuntoAyuda[]))), { initialValue: [] as PuntoAyuda[] });
+  protected readonly $brigadasOrdenadas = computed(() => {
+    const zona = this.$reporte()?.zona?.idZona;
+    return [...this.$brigadas()].sort((a, b) => Number(b.zona?.idZona === zona) - Number(a.zona?.idZona === zona));
+  });
+  protected readonly brigadaSel = new FormControl<number | null>(null);
+  protected readonly puntoSel = new FormControl<number | null>(null);
 
   private readonly $params = toSignal(this.route.params, { initialValue: {} as any });
   protected readonly $id = computed(() => Number(this.$params()['id']));
@@ -104,6 +123,32 @@ export class ReporteIncidenteDetalleComponent {
     this.svcAlerta.findByReporte(id).subscribe({ next: a => this.$alertas.set(a), error: () => this.$alertas.set([]) });
   }
 
+  // Envía una brigada a verificar el incidente; si el reporte estaba pendiente pasa a En atención
+  protected despachar() {
+    const id = this.$id();
+    const idBrigada = this.brigadaSel.value;
+    if (!idBrigada) {
+      this.$error.set('Seleccione la brigada que se envía');
+      return;
+    }
+    if (this.$guardando()) return;
+    this.$guardando.set(true);
+    this.$error.set('');
+    this.service.despacharBrigada(id, idBrigada).subscribe({
+      next: r => {
+        this.$guardando.set(false);
+        this.brigadaSel.reset(null);
+        this.cargar(id);
+        this.service.findAll().subscribe(data => this.service.setListChange(data));
+        this.service.setMessageChange(`Reporte ${id}: ${r.brigada?.nombre} enviada`);
+      },
+      error: err => {
+        this.$guardando.set(false);
+        this.$error.set(mensajeError(err, 'No se pudo despachar la brigada'));
+      },
+    });
+  }
+
   protected cambiarEstado(estado: string) {
     const id = this.$id();
     const obs = (this.observacion.value ?? '').trim();
@@ -114,10 +159,13 @@ export class ReporteIncidenteDetalleComponent {
     }
     this.$guardando.set(true);
     this.$error.set('');
-    this.service.cambiarEstado(id, estado, obs).subscribe({
+    // El albergue solo se envía al cerrar el reporte como Atendido
+    const punto = estado === 'ATENDIDO' ? this.puntoSel.value : null;
+    this.service.cambiarEstado(id, estado, obs, punto).subscribe({
       next: () => {
         this.$guardando.set(false);
         this.observacion.reset('');
+        this.puntoSel.reset(null);
         this.cargar(id);
         // La tabla de reportes de atrás también se actualiza
         this.service.findAll().subscribe(data => this.service.setListChange(data));

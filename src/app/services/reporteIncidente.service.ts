@@ -36,8 +36,13 @@ export class ReporteIncidenteService {
   }
 
   // El operador atiende el reporte: nuevo estado y qué se hizo
-  cambiarEstado(id: number, estado: string, observacion: string){
-    return this.http.put<ReporteIncidente>(`${this.url}/${id}/estado`, { estado, observacion });
+  cambiarEstado(id: number, estado: string, observacion: string, idPuntoAyuda: number | null = null){
+    return this.http.put<ReporteIncidente>(`${this.url}/${id}/estado`, { estado, observacion, idPuntoAyuda });
+  }
+
+  // El operador envía una brigada a verificar el incidente
+  despacharBrigada(id: number, idBrigada: number){
+    return this.http.put<ReporteIncidente>(`${this.url}/${id}/brigada`, { idBrigada });
   }
 
   historial(id: number){
