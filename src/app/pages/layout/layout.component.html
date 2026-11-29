@@ -37,7 +37,7 @@
             @if ($totalNotificaciones() === 0) {
                 <button mat-menu-item disabled>
                     <mat-icon>check_circle</mat-icon>
-                    <span>Sin alertas ni reportes pendientes</span>
+                    <span>Sin pendientes</span>
                 </button>
             }
             @for (a of $alertasVigentes().slice(0, 5); track a.idAlerta) {
@@ -46,10 +46,22 @@
                     <span>Alerta {{ a.nivel?.nombre }}: {{ a.zonaRiesgo?.nombre }}</span>
                 </button>
             }
+            @for (l of $lecturasCriticas().slice(0, 5); track l.idEstacion) {
+                <button mat-menu-item routerLink="/pages/lecturaMonitoreo">
+                    <mat-icon class="notif-alert-icon">monitoring</mat-icon>
+                    <span>Lectura crítica sin alerta: {{ l.estacionMonitoreo?.nombre }}</span>
+                </button>
+            }
             @for (r of $reportesPendientes().slice(0, 5); track r.id) {
-                <button mat-menu-item routerLink="/pages/reporteIncidente">
+                <button mat-menu-item [routerLink]="['/pages/reporteIncidente/detalle', r.id]">
                     <mat-icon class="notif-report-icon">report_problem</mat-icon>
                     <span>Reporte pendiente: {{ r.zona?.nombre || r.nombreCiudadano }}</span>
+                </button>
+            }
+            @for (v of $postulaciones().slice(0, 5); track v.id) {
+                <button mat-menu-item routerLink="/pages/voluntario">
+                    <mat-icon>volunteer_activism</mat-icon>
+                    <span>Postulación por revisar: {{ v.nombre }} {{ v.apellido }}</span>
                 </button>
             }
         </mat-menu>
@@ -89,68 +101,75 @@
                 <mat-icon>account_tree</mat-icon>
                 <span>Cómo funciona</span>
             </button>
+            <!-- Cada rol ve solo los módulos de su parte del proceso.
+                 Administrador: prepara el sistema (configuración), maneja personas y supervisa; también puede operar.
+                 Operador: atiende la emergencia (lecturas, alertas, reportes y recursos). -->
+            @if (auth.esAdmin()) {
+                <mat-divider></mat-divider>
+                <div class="menu-group">CONFIGURACIÓN</div>
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/zonaRiesgo">
+                    <mat-icon>landslide</mat-icon>
+                    <span>Zonas de riesgo</span>
+                </button>
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/tipoRiesgo">
+                    <mat-icon>tsunami</mat-icon>
+                    <span>Tipos de riesgo</span>
+                </button>
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/estacionMonitoreo">
+                    <mat-icon>sensors</mat-icon>
+                    <span>Estaciones de monitoreo</span>
+                </button>
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/brigada">
+                    <mat-icon>groups</mat-icon>
+                    <span>Brigadas</span>
+                </button>
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/puntoAyuda">
+                    <mat-icon>health_and_safety</mat-icon>
+                    <span>Puntos de ayuda</span>
+                </button>
+            }
             <mat-divider></mat-divider>
-            <div class="menu-group">MONITOREO</div>
-            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/zonaRiesgo">
-                <mat-icon>landslide</mat-icon>
-                <span>Zonas de riesgo</span>
-            </button>
-            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/tipoRiesgo">
-                <mat-icon>tsunami</mat-icon>
-                <span>Tipos de riesgo</span>
-            </button>
-            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/estacionMonitoreo">
-                <mat-icon>sensors</mat-icon>
-                <span>Estaciones de monitoreo</span>
-            </button>
-            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/lecturaMonitoreo">
-                <mat-icon>monitoring</mat-icon>
-                <span>Lecturas de monitoreo</span>
-            </button>
-            <mat-divider></mat-divider>
-            <div class="menu-group">RESPUESTA</div>
-            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/alerta">
-                <mat-icon>crisis_alert</mat-icon>
-                <span>Alertas</span>
-            </button>
-            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/reporteIncidente">
-                <mat-icon>report</mat-icon>
-                <span>Reportes de incidente</span>
-            </button>
-            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/puntoAyuda">
-                <mat-icon>health_and_safety</mat-icon>
-                <span>Puntos de ayuda</span>
-            </button>
-            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/recursoAyuda">
-                <mat-icon>inventory_2</mat-icon>
-                <span>Recursos de ayuda</span>
-            </button>
-            <mat-divider></mat-divider>
-            <div class="menu-group">PERSONAS</div>
-            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/brigada">
-                <mat-icon>groups</mat-icon>
-                <span>Brigadas</span>
-            </button>
-            <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
-                routerLink="/pages/voluntario">
-                <mat-icon>volunteer_activism</mat-icon>
-                <span>Voluntarios</span>
-            </button>
-            @if (auth.hasRole('ADMINISTRADOR')) {
+            <div class="menu-group">OPERACIÓN</div>
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/lecturaMonitoreo">
+                    <mat-icon>monitoring</mat-icon>
+                    <span>Lecturas de monitoreo</span>
+                </button>
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/alerta">
+                    <mat-icon>crisis_alert</mat-icon>
+                    <span>Alertas</span>
+                </button>
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/reporteIncidente">
+                    <mat-icon>report</mat-icon>
+                    <span>Reportes de incidente</span>
+                </button>
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/recursoAyuda">
+                    <mat-icon>inventory_2</mat-icon>
+                    <span>Recursos de ayuda</span>
+                </button>
+            @if (auth.esAdmin()) {
+                <mat-divider></mat-divider>
+                <div class="menu-group">PERSONAS</div>
+                <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
+                    routerLink="/pages/voluntario">
+                    <mat-icon>volunteer_activism</mat-icon>
+                    <span>Voluntarios</span>
+                </button>
                 <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
                     routerLink="/pages/usuario">
                     <mat-icon>manage_accounts</mat-icon>
                     <span>Usuarios</span>
                 </button>
+                <mat-divider></mat-divider>
+                <div class="menu-group">CONTROL</div>
                 <button class="myButton" [routerLinkActive]="['active']" mat-menu-item (click)="sidenav.toggle()"
                     routerLink="/pages/auditoria">
                     <mat-icon>history</mat-icon>

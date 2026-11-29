@@ -10,10 +10,14 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { catchError, filter, of } from 'rxjs';
 import { Alerta } from '../../model/alerta';
+import { LecturaMonitoreo } from '../../model/lecturaMonitoreo';
 import { ReporteIncidente } from '../../model/reporteIncidente';
+import { Voluntario } from '../../model/voluntario';
 import { AlertaService } from '../../services/alerta.service';
 import { AuthService } from '../../services/auth.service';
+import { LecturaMonitoreoService } from '../../services/lecturaMonitoreo.service';
 import { ReporteIncidenteService } from '../../services/reporteIncidente.service';
+import { VoluntarioService } from '../../services/voluntario.service';
 
 @Component({
   imports: [
@@ -36,13 +40,20 @@ export class LayoutComponent {
   protected readonly auth = inject(AuthService);
   private readonly svcAlerta = inject(AlertaService);
   private readonly svcReporte = inject(ReporteIncidenteService);
+  private readonly svcLectura = inject(LecturaMonitoreoService);
+  private readonly svcVoluntario = inject(VoluntarioService);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
 
   protected readonly $alertasVigentes = signal<Alerta[]>([]);
   protected readonly $reportesPendientes = signal<ReporteIncidente[]>([]);
+  // Lecturas que superaron el umbral y todavía no tienen una alerta emitida con ellas
+  protected readonly $lecturasCriticas = signal<LecturaMonitoreo[]>([]);
+  // Solo para el administrador: postulaciones de voluntarios sin revisar
+  protected readonly $postulaciones = signal<Voluntario[]>([]);
   protected readonly $totalNotificaciones = computed(() =>
     this.$alertasVigentes().length + this.$reportesPendientes().length
+    + this.$lecturasCriticas().length + this.$postulaciones().length
   );
 
   protected readonly $darkMode = signal<boolean>(false);
@@ -74,9 +85,18 @@ export class LayoutComponent {
   }
 
   protected cargarNotificaciones() {
-    this.svcAlerta.findAll().pipe(catchError(() => of([] as Alerta[]))).subscribe(list => {
-      this.$alertasVigentes.set(list.filter(a => a.enabled));
+    this.svcAlerta.findAll().pipe(catchError(() => of([] as Alerta[]))).subscribe(alertas => {
+      this.$alertasVigentes.set(alertas.filter(a => a.enabled));
+      const conAlerta = new Set(alertas.map(a => a.lecturaOrigen?.idEstacion).filter(id => id != null));
+      this.svcLectura.findAll().pipe(catchError(() => of([] as LecturaMonitoreo[]))).subscribe(lecturas => {
+        this.$lecturasCriticas.set(lecturas.filter(l => l.exedeUmbral && !conAlerta.has(l.idEstacion)));
+      });
     });
+    if (this.auth.esAdmin()) {
+      this.svcVoluntario.findAll().pipe(catchError(() => of([] as Voluntario[]))).subscribe(list => {
+        this.$postulaciones.set(list.filter(v => (v.estadoPostulacion ?? 'POSTULADO') === 'POSTULADO'));
+      });
+    }
     this.svcReporte.findAll().pipe(catchError(() => of([] as ReporteIncidente[]))).subscribe(list => {
       this.$reportesPendientes.set(list.filter(r => (r.estado ?? '').toUpperCase() === 'PENDIENTE'));
     });

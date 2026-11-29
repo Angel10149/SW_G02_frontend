@@ -1,3 +1,4 @@
+import { LecturaMonitoreo } from './lecturaMonitoreo';
 import { ReporteIncidente } from './reporteIncidente';
 import { TipoRiesgo } from './tipoRiesgo';
 import { Usuario } from './usuario';
@@ -21,4 +22,6 @@ export class Alerta {
   enabled: boolean;
   // Reporte ciudadano que originó la alerta (opcional)
   reporteOrigen?: ReporteIncidente | null;
+  // Lectura de monitoreo que superó el umbral (opcional)
+  lecturaOrigen?: LecturaMonitoreo | null;
 }

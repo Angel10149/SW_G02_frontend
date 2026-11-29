@@ -46,8 +46,7 @@ export class UsuarioEditComponent {
   protected readonly catRol: Rol[] = [
     { idRol: 1, codigo: 'ADMINISTRADOR', nombre: 'Administrador', descripcion: 'Gestiona usuarios, roles, permisos y la configuración general del sistema.' },
     { idRol: 2, codigo: 'OPERADOR_DEFENSA_CIVIL', nombre: 'Operador de Defensa Civil', descripcion: 'Revisa reportes, valida emergencias, gestiona alertas oficiales y coordina la atención de incidentes.' },
-    { idRol: 3, codigo: 'BRIGADISTA', nombre: 'Brigadista', descripcion: 'Atiende emergencias asignadas, registra acciones realizadas y actualiza el estado de las intervenciones.' },
-    { idRol: 4, codigo: 'CIUDADANO', nombre: 'Ciudadano', descripcion: 'Registra reportes de riesgos o emergencias y consulta alertas e información preventiva.' },
+    // El ciudadano no tiene cuenta (usa el portal) y las brigadas las asigna el administrador
   ];
   protected readonly cmpRol = (a: any, b: any) => a && b ? a.idRol === b.idRol : a === b;
 

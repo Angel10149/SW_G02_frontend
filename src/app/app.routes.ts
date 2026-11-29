@@ -63,6 +63,9 @@ export const routes: Routes = [
       {
         path: 'zonaRiesgo',
         component: ZonaRiesgoComponent,
+        // Configuración o datos de voluntarios: solo el administrador
+        canActivate: [authGuard],
+        data: { roles: ['ADMINISTRADOR'] },
         children: [
           { path: 'new', component: ZonaRiesgoEditComponent },
           { path: 'edit/:id', component: ZonaRiesgoEditComponent },
@@ -71,6 +74,9 @@ export const routes: Routes = [
       {
         path: 'tipoRiesgo',
         component: TipoRiesgoComponent,
+        // Configuración o datos de voluntarios: solo el administrador
+        canActivate: [authGuard],
+        data: { roles: ['ADMINISTRADOR'] },
         children: [
           { path: 'new', component: TipoRiesgoEditComponent },
           { path: 'edit/:id', component: TipoRiesgoEditComponent },
@@ -79,6 +85,9 @@ export const routes: Routes = [
       {
         path: 'estacionMonitoreo',
         component: EstacionMonitoreoComponent,
+        // Configuración o datos de voluntarios: solo el administrador
+        canActivate: [authGuard],
+        data: { roles: ['ADMINISTRADOR'] },
         children: [
           { path: 'new', component: EstacionMonitoreoEditComponent },
           { path: 'edit/:id', component: EstacionMonitoreoEditComponent },
@@ -112,6 +121,9 @@ export const routes: Routes = [
       {
         path: 'puntoAyuda',
         component: PuntoAyudaComponent,
+        // Configuración o datos de voluntarios: solo el administrador
+        canActivate: [authGuard],
+        data: { roles: ['ADMINISTRADOR'] },
         children: [
           { path: 'new', component: PuntoAyudaEditComponent },
           { path: 'edit/:id', component: PuntoAyudaEditComponent },
@@ -128,6 +140,9 @@ export const routes: Routes = [
       {
         path: 'brigada',
         component: BrigadaComponent,
+        // Configuración o datos de voluntarios: solo el administrador
+        canActivate: [authGuard],
+        data: { roles: ['ADMINISTRADOR'] },
         children: [
           { path: 'new', component: BrigadaEditComponent },
           { path: 'edit/:id', component: BrigadaEditComponent },
@@ -136,6 +151,9 @@ export const routes: Routes = [
       {
         path: 'voluntario',
         component: VoluntarioComponent,
+        // Configuración o datos de voluntarios: solo el administrador
+        canActivate: [authGuard],
+        data: { roles: ['ADMINISTRADOR'] },
         children: [
           { path: 'new', component: VoluntarioEditComponent },
           { path: 'edit/:id', component: VoluntarioEditComponent },

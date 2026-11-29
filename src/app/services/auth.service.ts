@@ -39,6 +39,11 @@ export class AuthService {
     return this._session()?.token ?? null;
   }
 
+  // Atajo para mostrar u ocultar lo que es solo del administrador
+  esAdmin(): boolean {
+    return this.hasRole('ADMINISTRADOR');
+  }
+
   hasRole(...roles: string[]): boolean {
     const rol = this._session()?.rol;
     return !!rol && roles.includes(rol);
